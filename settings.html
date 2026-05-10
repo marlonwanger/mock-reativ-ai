@@ -1,0 +1,1115 @@
+
+<!doctype html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reativ CRM - Configurações</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --radius: 0.625rem;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --bg: oklch(1 0 0);
+      --fg: oklch(0.129 0.042 264.695);
+      --surface: oklch(0.968 0.007 247.896);
+      --border: oklch(0.929 0.013 255.508);
+      --accent: oklch(0.208 0.042 265.755);
+      --accent-ring: oklch(0.704 0.04 256.788);
+      --input-bg: oklch(1 0 0);
+      --card-bg: oklch(1 0 0);
+      --muted-text: oklch(0.5 0.02 250);
+      --sidebar-bg: oklch(0.984 0.003 247.858);
+      --green: oklch(0.6 0.2 145);
+      --red: oklch(0.577 0.245 27.325);
+      --yellow: oklch(0.8 0.15 85);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(0.129 0.042 264.695);
+        --fg: oklch(0.984 0.003 247.858);
+        --surface: oklch(0.279 0.041 260.031);
+        --border: oklch(0.485 0.041 260.031);
+        --accent: oklch(0.704 0.04 256.788);
+        --accent-ring: oklch(0.704 0.04 256.788);
+        --input-bg: oklch(0.279 0.041 260.031);
+        --card-bg: oklch(0.279 0.041 260.031);
+        --muted-text: oklch(0.7 0.02 250);
+        --sidebar-bg: oklch(0.15 0.042 264.695);
+      }
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--fg);
+      min-height:100vh;
+      transition: background 0.2s, color 0.2s;
+      display:flex;
+    }
+
+    /* Main Sidebar */
+    .sidebar {
+      width:68px;
+      min-height:100vh;
+      background:var(--sidebar-bg);
+      border-right:1px solid var(--border);
+      padding:1rem 0.5rem;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      flex-shrink:0;
+    }
+
+    .sidebar-logo {
+      width:36px;
+      height:36px;
+      border-radius:var(--radius);
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.875rem;
+      font-weight:600;
+      margin-bottom:1.5rem;
+    }
+
+    .sidebar-nav { flex:1; width:100%; }
+
+    .sidebar-item {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:0.25rem;
+      padding:0.5rem;
+      border-radius:var(--radius);
+      color:var(--muted-text);
+      text-decoration:none;
+      font-size:0.625rem;
+      margin-bottom:0.25rem;
+      transition: background 0.15s;
+      position:relative;
+    }
+
+    .sidebar-item:hover { background:var(--surface); color:var(--fg); }
+    .sidebar-item.active { background:var(--accent); color:white; }
+
+    .sidebar-badge {
+      position:absolute;
+      top:4px;
+      right:4px;
+      background:var(--red);
+      color:white;
+      font-size:0.5rem;
+      font-weight:600;
+      padding:0.0625rem 0.25rem;
+      border-radius:0.5rem;
+      min-width:0.875rem;
+      text-align:center;
+    }
+
+    .sidebar-footer {
+      padding-top:1rem;
+      border-top:1px solid var(--border);
+      width:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:0.5rem;
+    }
+
+    .sidebar-avatar {
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.625rem;
+      font-weight:500;
+    }
+
+    /* Settings Layout */
+    .settings-layout {
+      flex:1;
+      display:flex;
+      min-height:100vh;
+      overflow:hidden;
+    }
+
+    /* Settings Sidebar */
+    .settings-sidebar {
+      width:240px;
+      border-right:1px solid var(--border);
+      background:var(--bg);
+      overflow-y:auto;
+      flex-shrink:0;
+    }
+
+    .settings-sidebar-header {
+      padding:1.25rem 1.5rem;
+      border-bottom:1px solid var(--border);
+      font-size:1.125rem;
+      font-weight:600;
+    }
+
+    .settings-nav { padding:0.75rem 0; }
+
+    .nav-section { margin-bottom:0.5rem; }
+
+    .nav-section-title {
+      padding:0.375rem 1.5rem;
+      font-size:0.6875rem;
+      font-weight:600;
+      text-transform:uppercase;
+      letter-spacing:0.05em;
+      color:var(--muted-text);
+    }
+
+    .nav-item {
+      display:flex;
+      align-items:center;
+      gap:0.625rem;
+      padding:0.5rem 1.5rem;
+      font-size:0.875rem;
+      color:var(--muted-text);
+      text-decoration:none;
+      transition: all 0.15s;
+    }
+
+    .nav-item:hover { background:var(--surface); color:var(--fg); }
+    .nav-item.active { background:var(--surface); color:var(--accent); font-weight:500; }
+    .nav-item i { flex-shrink:0; }
+
+    /* Content */
+    .settings-content {
+      flex:1;
+      overflow-y:auto;
+      background:var(--bg);
+    }
+
+    .content-header {
+      padding:2rem 2.5rem 1rem;
+      border-bottom:1px solid var(--border);
+    }
+
+    .content-title {
+      font-size:1.5rem;
+      font-weight:600;
+      margin-bottom:0.25rem;
+    }
+
+    .content-description {
+      font-size:0.875rem;
+      color:var(--muted-text);
+    }
+
+    .content-body {
+      padding:2rem 2.5rem;
+    }
+
+    /* Status Card */
+    .status-card {
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:1.5rem;
+      margin-bottom:1.5rem;
+      display:flex;
+      align-items:center;
+      gap:1rem;
+    }
+
+    .status-icon {
+      width:48px;
+      height:48px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+    }
+
+    .status-icon.connected { background:oklch(0.95 0.05 145); color:var(--green); }
+    .status-icon.disconnected { background:oklch(0.95 0.05 25); color:var(--red); }
+
+    .status-info { flex:1; }
+
+    .status-title {
+      font-size:1rem;
+      font-weight:600;
+      margin-bottom:0.25rem;
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+    }
+
+    .status-badge {
+      font-size:0.6875rem;
+      padding:0.125rem 0.5rem;
+      border-radius:1rem;
+    }
+
+    .status-badge.connected { background:oklch(0.95 0.05 145); color:var(--green); }
+    .status-badge.disconnected { background:oklch(0.95 0.05 25); color:var(--red); }
+
+    .status-detail {
+      font-size:0.75rem;
+      color:var(--muted-text);
+      margin-bottom:0.125rem;
+    }
+
+    .status-actions {
+      display:flex;
+      gap:0.5rem;
+    }
+
+    .btn {
+      padding:0.5rem 0.75rem;
+      border-radius:var(--radius);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      font-weight:500;
+      cursor:pointer;
+      transition: opacity 0.2s;
+      display:inline-flex;
+      align-items:center;
+      gap:0.375rem;
+    }
+
+    .btn-outline {
+      background:var(--bg);
+      color:var(--fg);
+      border:1px solid var(--border);
+    }
+
+    .btn-outline:hover { border-color:var(--accent); }
+    .btn-danger {
+      background:var(--bg);
+      color:var(--red);
+      border:1px solid var(--red);
+    }
+
+    .btn:hover { opacity:0.9; }
+
+    /* Info Row */
+    .info-row {
+      display:flex;
+      align-items:center;
+      padding:0.75rem 0;
+      border-bottom:1px solid var(--border);
+    }
+
+    .info-row:last-child { border-bottom:none; }
+
+    .info-label {
+      width:140px;
+      font-size:0.75rem;
+      color:var(--muted-text);
+      flex-shrink:0;
+    }
+
+    .info-value {
+      flex:1;
+      font-size:0.875rem;
+    }
+
+    .info-action {
+      flex-shrink:0;
+    }
+
+    .copy-btn {
+      background:none;
+      border:1px solid var(--border);
+      border-radius:6px;
+      padding:0.25rem 0.5rem;
+      color:var(--muted-text);
+      cursor:pointer;
+      font-family:var(--font-body);
+      font-size:0.6875rem;
+      display:inline-flex;
+      align-items:center;
+      gap:0.25rem;
+      transition: border-color 0.15s;
+    }
+
+    .copy-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+    /* Table */
+    .table-container {
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      overflow:hidden;
+      margin-bottom:1.5rem;
+    }
+
+    .data-table {
+      width:100%;
+      border-collapse:collapse;
+      font-size:0.875rem;
+    }
+
+    .data-table thead th {
+      padding:0.75rem 1rem;
+      text-align:left;
+      font-size:0.75rem;
+      font-weight:600;
+      color:var(--muted-text);
+      background:var(--surface);
+      border-bottom:1px solid var(--border);
+    }
+
+    .data-table tbody td {
+      padding:0.75rem 1rem;
+      border-bottom:1px solid var(--border);
+    }
+
+    .data-table tbody tr:last-child td { border-bottom:none; }
+    .data-table tbody tr:hover { background:var(--surface); }
+
+    .table-actions {
+      display:flex;
+      gap:0.375rem;
+    }
+
+    .table-btn {
+      padding:0.25rem 0.5rem;
+      border:1px solid var(--border);
+      border-radius:6px;
+      background:var(--bg);
+      color:var(--muted-text);
+      cursor:pointer;
+      font-family:var(--font-body);
+      font-size:0.6875rem;
+      transition: border-color 0.15s;
+    }
+
+    .table-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+    .status-pill {
+      display:inline-flex;
+      align-items:center;
+      gap:0.25rem;
+      padding:0.125rem 0.5rem;
+      border-radius:1rem;
+      font-size:0.6875rem;
+    }
+
+    .status-pill.approved { background:oklch(0.95 0.05 145); color:var(--green); }
+    .status-pill.pending { background:oklch(0.95 0.05 85); color:var(--yellow); }
+    .status-pill.rejected { background:oklch(0.95 0.05 25); color:var(--red); }
+
+    /* Settings Section */
+    .settings-section {
+      margin-bottom:2rem;
+    }
+
+    .section-title {
+      font-size:1rem;
+      font-weight:600;
+      margin-bottom:1rem;
+    }
+
+    .section-description {
+      font-size:0.875rem;
+      color:var(--muted-text);
+      margin-bottom:1rem;
+      line-height:1.5;
+    }
+
+    /* Toggle */
+    .toggle-row {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:0.75rem 0;
+      border-bottom:1px solid var(--border);
+    }
+
+    .toggle-row:last-child { border-bottom:none; }
+
+    .toggle-label {
+      font-size:0.875rem;
+    }
+
+    .toggle-desc {
+      font-size:0.75rem;
+      color:var(--muted-text);
+      margin-top:0.125rem;
+    }
+
+    .toggle-switch {
+      width:36px;
+      height:20px;
+      border-radius:10px;
+      background:var(--surface);
+      border:1px solid var(--border);
+      cursor:pointer;
+      position:relative;
+      transition: background 0.2s, border-color 0.2s;
+      flex-shrink:0;
+    }
+
+    .toggle-switch.active {
+      background:var(--accent);
+      border-color:var(--accent);
+    }
+
+    .toggle-thumb {
+      width:16px;
+      height:16px;
+      border-radius:50%;
+      background:white;
+      position:absolute;
+      top:1px;
+      left:1px;
+      transition: transform 0.2s;
+    }
+
+    .toggle-switch.active .toggle-thumb {
+      transform:translateX(16px);
+    }
+
+    /* Budget Card */
+    .budget-card {
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:2rem;
+      margin-bottom:1.5rem;
+    }
+
+    .budget-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      margin-bottom:1.5rem;
+    }
+
+    .budget-amount {
+      font-size:2rem;
+      font-weight:600;
+      line-height:1;
+    }
+
+    .budget-limit {
+      font-size:0.875rem;
+      color:var(--muted-text);
+      margin-top:0.25rem;
+    }
+
+    .budget-cycle {
+      font-size:0.75rem;
+      color:var(--muted-text);
+      text-align:right;
+    }
+
+    .budget-days {
+      font-size:1.25rem;
+      font-weight:600;
+      color:var(--fg);
+    }
+
+    .budget-bar {
+      height:8px;
+      background:var(--surface);
+      border-radius:4px;
+      overflow:hidden;
+      margin-bottom:0.5rem;
+    }
+
+    .budget-fill {
+      height:100%;
+      background:linear-gradient(90deg, var(--accent), oklch(0.5 0.2 300));
+      border-radius:4px;
+      transition: width 0.3s;
+    }
+
+    .budget-percent {
+      font-size:0.75rem;
+      color:var(--muted-text);
+      text-align:right;
+    }
+
+    /* Usage Breakdown */
+    .usage-list {
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:1rem;
+      margin-bottom:1.5rem;
+    }
+
+    .usage-item {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      padding:0.625rem 0;
+      border-bottom:1px solid var(--border);
+    }
+
+    .usage-item:last-child { border-bottom:none; }
+
+    .usage-color {
+      width:12px;
+      height:12px;
+      border-radius:2px;
+      flex-shrink:0;
+    }
+
+    .usage-name {
+      flex:1;
+      font-size:0.875rem;
+    }
+
+    .usage-bar-container {
+      width:100px;
+      height:6px;
+      background:var(--surface);
+      border-radius:3px;
+      overflow:hidden;
+      flex-shrink:0;
+    }
+
+    .usage-bar {
+      height:100%;
+      background:var(--accent);
+      border-radius:3px;
+    }
+
+    .usage-value {
+      font-size:0.875rem;
+      font-weight:500;
+      width:60px;
+      text-align:right;
+      flex-shrink:0;
+    }
+
+    /* Threshold Settings */
+    .threshold-row {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      padding:0.75rem 0;
+      border-bottom:1px solid var(--border);
+    }
+
+    .threshold-row:last-child { border-bottom:none; }
+
+    .threshold-label {
+      flex:1;
+      font-size:0.875rem;
+    }
+
+    .threshold-desc {
+      font-size:0.75rem;
+      color:var(--muted-text);
+      margin-top:0.125rem;
+    }
+
+    .threshold-value {
+      font-size:0.875rem;
+      font-weight:500;
+      color:var(--accent);
+    }
+
+    .add-btn {
+      display:inline-flex;
+      align-items:center;
+      gap:0.375rem;
+      padding:0.5rem 0.75rem;
+      border:1px dashed var(--border);
+      border-radius:var(--radius);
+      background:transparent;
+      color:var(--muted-text);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      cursor:pointer;
+      transition: border-color 0.15s;
+    }
+
+    .add-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+    @media (max-width:1280px) {
+      .settings-sidebar { width:200px; }
+    }
+
+    @media (max-width:1024px) {
+      .sidebar { display:none; }
+      .settings-sidebar { width:180px; }
+    }
+
+    @media (max-width:768px) {
+      .settings-sidebar { display:none; }
+      .content-header { padding:1rem 1.5rem 0.75rem; }
+      .content-body { padding:1rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Main Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">R</div>
+    <nav class="sidebar-nav">
+      <a href="#" class="sidebar-item">
+        <i data-lucide="inbox" style="width:18px; height:18px;"></i>
+        <span>Inbox</span>
+        <span class="sidebar-badge">12</span>
+      </a>
+      <a href="#" class="sidebar-item">
+        <i data-lucide="users" style="width:18px; height:18px;"></i>
+        <span>Contatos</span>
+      </a>
+      <a href="#" class="sidebar-item">
+        <i data-lucide="briefcase" style="width:18px; height:18px;"></i>
+        <span>Negócios</span>
+      </a>
+      <a href="#" class="sidebar-item active">
+        <i data-lucide="settings" style="width:18px; height:18px;"></i>
+        <span>Config.</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-avatar">MS</div>
+    </div>
+  </aside>
+
+  <!-- Settings Layout -->
+  <div class="settings-layout">
+    <!-- Settings Sidebar -->
+    <aside class="settings-sidebar">
+      <div class="settings-sidebar-header">Configurações</div>
+      <nav class="settings-nav">
+        <!-- Geral -->
+        <div class="nav-section">
+          <div class="nav-section-title">Geral</div>
+          <a href="#" class="nav-item">
+            <i data-lucide="user" style="width:16px; height:16px;"></i>
+            Perfil
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="building" style="width:16px; height:16px;"></i>
+            Conta da empresa
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="credit-card" style="width:16px; height:16px;"></i>
+            Faturamento
+          </a>
+        </div>
+
+        <!-- Equipe -->
+        <div class="nav-section">
+          <div class="nav-section-title">Equipe</div>
+          <a href="#" class="nav-item">
+            <i data-lucide="users" style="width:16px; height:16px;"></i>
+            Membros
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="shield" style="width:16px; height:16px;"></i>
+            Funções e permissões
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="user-plus" style="width:16px; height:16px;"></i>
+            Convites
+          </a>
+        </div>
+
+        <!-- Canais -->
+        <div class="nav-section">
+          <div class="nav-section-title">Canais</div>
+          <a href="#" class="nav-item active">
+            <i data-lucide="message-circle" style="width:16px; height:16px; color:oklch(0.5 0.15 155);"></i>
+            WhatsApp Business
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="instagram" style="width:16px; height:16px; color:oklch(0.5 0.2 350);"></i>
+            Instagram
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="mail" style="width:16px; height:16px;"></i>
+            Email
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="globe" style="width:16px; height:16px;"></i>
+            Webchat
+          </a>
+        </div>
+
+        <!-- Pipelines -->
+        <div class="nav-section">
+          <div class="nav-section-title">Pipelines</div>
+          <a href="#" class="nav-item">
+            <i data-lucide="git-branch" style="width:16px; height:16px;"></i>
+            Estágios
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="list" style="width:16px; height:16px;"></i>
+            Campos personalizados
+          </a>
+        </div>
+
+        <!-- IA -->
+        <div class="nav-section">
+          <div class="nav-section-title">IA</div>
+          <a href="#" class="nav-item" onclick="showIABudget(event)">
+            <i data-lucide="sparkle" style="width:16px; height:16px; color:var(--accent);"></i>
+            Orçamento mensal
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="settings" style="width:16px; height:16px;"></i>
+            Configurações gerais
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="file-text" style="width:16px; height:16px;"></i>
+            Prompts personalizados
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="activity" style="width:16px; height:16px;"></i>
+            Histórico de uso
+          </a>
+        </div>
+
+        <!-- Automações -->
+        <div class="nav-section">
+          <div class="nav-section-title">Automações</div>
+          <a href="#" class="nav-item">
+            <i data-lucide="zap" style="width:16px; height:16px;"></i>
+            Automações
+          </a>
+        </div>
+
+        <!-- Integrações -->
+        <div class="nav-section">
+          <div class="nav-section-title">Integrações</div>
+          <a href="#" class="nav-item">
+            <i data-lucide="zap" style="width:16px; height:16px; color:#FF4A00;"></i>
+            Zapier
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="git-branch" style="width:16px; height:16px;"></i>
+            Make
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="webhook" style="width:16px; height:16px;"></i>
+            Webhooks
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="code" style="width:16px; height:16px;"></i>
+            API
+          </a>
+        </div>
+
+        <!-- Segurança -->
+        <div class="nav-section">
+          <div class="nav-section-title">Segurança</div>
+          <a href="#" class="nav-item">
+            <i data-lucide="lock" style="width:16px; height:16px;"></i>
+            2FA
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="monitor" style="width:16px; height:16px;"></i>
+            Sessões
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="file-text" style="width:16px; height:16px;"></i>
+            Logs de auditoria
+          </a>
+        </div>
+
+        <!-- Aparência -->
+        <div class="nav-section">
+          <div class="nav-section-title">Aparência</div>
+          <a href="#" class="nav-item">
+            <i data-lucide="sun" style="width:16px; height:16px;"></i>
+            Tema
+          </a>
+          <a href="#" class="nav-item">
+            <i data-lucide="globe" style="width:16px; height:16px;"></i>
+            Idioma
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Settings Content -->
+    <main class="settings-content">
+      <!-- WhatsApp Business Content -->
+      <div id="whatsappContent">
+        <div class="content-header">
+          <h1 class="content-title">WhatsApp Business</h1>
+          <p class="content-description">Gerencie a conexão com sua conta do WhatsApp Business API e configure templates HSM.</p>
+        </div>
+
+        <div class="content-body">
+          <!-- Connection Status -->
+          <div class="settings-section">
+            <h2 class="section-title">Status da conexão</h2>
+            <div class="status-card">
+              <div class="status-icon connected">
+                <i data-lucide="check-circle" style="width:24px; height:24px;"></i>
+              </div>
+              <div class="status-info">
+                <div class="status-title">
+                  Conectado
+                  <span class="status-badge connected">✓ Ativo</span>
+                </div>
+                <div class="status-detail">Número: +55 11 99999-9999</div>
+                <div class="status-detail">Nome: Acme Corp</div>
+                <div class="status-detail">Qualidade: ⭐⭐⭐⭐ Alta</div>
+              </div>
+              <div class="status-actions">
+                <button class="btn btn-outline">
+                  <i data-lucide="refresh-cw" style="width:14px; height:14px;"></i>
+                  Reconectar
+                </button>
+                <button class="btn btn-danger">
+                  <i data-lucide="unlink" style="width:14px; height:14px;"></i>
+                  Desconectar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Webhook URL -->
+          <div class="settings-section">
+            <h2 class="section-title">Webhook URL</h2>
+            <div class="info-row">
+              <div class="info-label">URL</div>
+              <div class="info-value">
+                <code style="font-size:0.75rem; background:var(--surface); padding:0.25rem 0.5rem; border-radius:4px; user-select:all;">https://webhook.reativ-ai.com/waba/4a7b3c9d</code>
+              </div>
+              <div class="info-action">
+                <button class="copy-btn" onclick="copyText('https://webhook.reativ-ai.com/waba/4a7b3c9d')">
+                  <i data-lucide="copy" style="width:12px; height:12px;"></i>
+                  Copiar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Templates HSM -->
+          <div class="settings-section">
+            <h2 class="section-title">Templates HSM</h2>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nome</th>
+                    <th>Categoria</th>
+                    <th>Idioma</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Boas-vindas</td>
+                    <td>MARKETING</td>
+                    <td>pt-BR</td>
+                    <td><span class="status-pill approved"><i data-lucide="check-circle" style="width:10px; height:10px;"></i> Aprovado</span></td>
+                    <td>
+                      <div class="table-actions">
+                        <button class="table-btn">Editar</button>
+                        <button class="table-btn">Excluir</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Confirmação Pedido</td>
+                    <td>UTILITY</td>
+                    <td>pt-BR</td>
+                    <td><span class="status-pill approved"><i data-lucide="check-circle" style="width:10px; height:10px;"></i> Aprovado</span></td>
+                    <td>
+                      <div class="table-actions">
+                        <button class="table-btn">Editar</button>
+                        <button class="table-btn">Excluir</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Recuperação Senha</td>
+                    <td>AUTHENTICATION</td>
+                    <td>pt-BR</td>
+                    <td><span class="status-pill pending"><i data-lucide="loader" style="width:10px; height:10px;"></i> Pendente</span></td>
+                    <td>
+                      <div class="table-actions">
+                        <button class="table-btn">Editar</button>
+                        <button class="table-btn">Excluir</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Promoção Verão</td>
+                    <td>MARKETING</td>
+                    <td>pt-BR</td>
+                    <td><span class="status-pill rejected"><i data-lucide="x-circle" style="width:10px; height:10px;"></i> Rejeitado</span></td>
+                    <td>
+                      <div class="table-actions">
+                        <button class="table-btn">Editar</button>
+                        <button class="table-btn">Excluir</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <button class="add-btn">
+              <i data-lucide="plus" style="width:14px; height:14px;"></i>
+              Novo template
+            </button>
+          </div>
+
+          <!-- Auto-reply Settings -->
+          <div class="settings-section">
+            <h2 class="section-title">Resposta automática fora do horário</h2>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Ativar resposta automática</div>
+                <div class="toggle-desc">Envia uma mensagem quando o horário comercial estiver fora</div>
+              </div>
+              <div class="toggle-switch active" onclick="this.classList.toggle('active')">
+                <div class="toggle-thumb"></div>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Horário comercial</div>
+                <div class="toggle-desc">Segunda a Sexta, 09:00 - 18:00</div>
+              </div>
+              <button class="btn btn-outline">Editar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IA Budget Content (hidden by default) -->
+      <div id="iaBudgetContent" style="display:none;">
+        <div class="content-header">
+          <h1 class="content-title">Orçamento Mensal de IA</h1>
+          <p class="content-description">Monitore e controle o uso de IA para evitar custos inesperados.</p>
+        </div>
+
+        <div class="content-body">
+          <!-- Budget Card -->
+          <div class="budget-card">
+            <div class="budget-header">
+              <div>
+                <div class="budget-amount">R$ 23,40</div>
+                <div class="budget-limit">de R$ 50,00</div>
+              </div>
+              <div class="budget-cycle">
+                <div class="budget-days">12</div>
+                <div>dias restantes</div>
+              </div>
+            </div>
+            <div class="budget-bar">
+              <div class="budget-fill" style="width:46.8%;"></div>
+            </div>
+            <div class="budget-percent">46,8% utilizado</div>
+          </div>
+
+          <!-- Usage Breakdown -->
+          <div class="settings-section">
+            <h2 class="section-title">Uso por recurso</h2>
+            <div class="usage-list">
+              <div class="usage-item">
+                <div class="usage-color" style="background:var(--accent);"></div>
+                <div class="usage-name">Lead Scoring</div>
+                <div class="usage-bar-container">
+                  <div class="usage-bar" style="width:35%;"></div>
+                </div>
+                <div class="usage-value">R$ 8,20</div>
+              </div>
+              <div class="usage-item">
+                <div class="usage-color" style="background:oklch(0.5 0.2 300);"></div>
+                <div class="usage-name">Copilot</div>
+                <div class="usage-bar-container">
+                  <div class="usage-bar" style="width:30%; background:oklch(0.5 0.2 300);"></div>
+                </div>
+                <div class="usage-value">R$ 7,10</div>
+              </div>
+              <div class="usage-item">
+                <div class="usage-color" style="background:var(--green);"></div>
+                <div class="usage-name">Resumo</div>
+                <div class="usage-bar-container">
+                  <div class="usage-bar" style="width:18%; background:var(--green);"></div>
+                </div>
+                <div class="usage-value">R$ 4,30</div>
+              </div>
+              <div class="usage-item">
+                <div class="usage-color" style="background:oklch(0.5 0.15 85);"></div>
+                <div class="usage-name">RAG (Base Conhecimento)</div>
+                <div class="usage-bar-container">
+                  <div class="usage-bar" style="width:16%; background:oklch(0.5 0.15 85);"></div>
+                </div>
+                <div class="usage-value">R$ 3,80</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Thresholds -->
+          <div class="settings-section">
+            <h2 class="section-title">Alertas e limites</h2>
+            <div class="threshold-row">
+              <div>
+                <div class="threshold-label">Avisar quando atingir</div>
+                <div class="threshold-desc">Enviamos um alerta por email</div>
+              </div>
+              <div class="threshold-value">80%</div>
+            </div>
+            <div class="threshold-row">
+              <div>
+                <div class="threshold-label">Pausar IA ao atingir</div>
+                <div class="threshold-desc">A IA será pausada automaticamente</div>
+              </div>
+              <div class="threshold-value">100%</div>
+            </div>
+            <button class="add-btn" style="margin-top:1rem;">
+              <i data-lucide="plus" style="width:14px; height:14px;"></i>
+              Configurar alertas adicionais
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Copy to clipboard
+    function copyText(text) {
+      navigator.clipboard.writeText(text);
+    }
+
+    // Toggle panels
+    function showIABudget(e) {
+      e.preventDefault();
+      document.getElementById('whatsappContent').style.display = 'none';
+      document.getElementById('iaBudgetContent').style.display = 'block';
+    }
+
+    // Update nav active state
+    document.querySelectorAll('.settings-sidebar .nav-item').forEach(item => {
+      item.addEventListener('click', function(e) {
+        if (!this.getAttribute('onclick')) {
+          e.preventDefault();
+          document.querySelectorAll('.settings-sidebar .nav-item').forEach(i => i.classList.remove('active'));
+          this.classList.add('active');
+          // Show WhatsApp content by default for demo
+          document.getElementById('whatsappContent').style.display = 'block';
+          document.getElementById('iaBudgetContent').style.display = 'none';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

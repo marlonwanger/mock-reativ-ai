@@ -1,0 +1,359 @@
+
+<!doctype html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReativIA CRM - Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --radius: 0.625rem;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --bg: oklch(1 0 0);
+      --fg: oklch(0.129 0.042 264.695);
+      --surface: oklch(0.968 0.007 247.896);
+      --border: oklch(0.929 0.013 255.508);
+      --accent: oklch(0.208 0.042 265.755);
+      --accent-ring: oklch(0.704 0.04 256.788);
+      --input-bg: oklch(1 0 0);
+      --card-bg: oklch(1 0 0);
+      --muted-text: oklch(0.5 0.02 250);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(0.129 0.042 264.695);
+        --fg: oklch(0.984 0.003 247.858);
+        --surface: oklch(0.279 0.041 260.031);
+        --border: oklch(0.485 0.041 260.031);
+        --accent: oklch(0.704 0.04 256.788);
+        --accent-ring: oklch(0.704 0.04 256.788);
+        --input-bg: oklch(0.279 0.041 260.031);
+        --card-bg: oklch(0.279 0.041 260.031);
+        --muted-text: oklch(0.7 0.02 250);
+      }
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--fg);
+      min-height:100vh;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container { display:flex; min-height:100vh; }
+
+    .left-col {
+      width:60%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:2rem;
+    }
+
+    .login-form { width:100%; max-width:400px; }
+
+    .logo {
+      font-weight:600;
+      font-size:1.5rem;
+      color:var(--accent);
+      margin-bottom:2rem;
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+    }
+
+    .logo-indicator {
+      width:8px;
+      height:8px;
+      background:var(--accent);
+      border-radius:50%;
+    }
+
+    .heading {
+      font-size:1.5rem;
+      font-weight:600;
+      line-height:1.3;
+      margin-bottom:0.5rem;
+    }
+
+    .subheading {
+      font-size:0.875rem;
+      color:var(--muted-text);
+      margin-bottom:2rem;
+    }
+
+    .input-container { position:relative; margin-bottom:1rem; }
+
+    .input {
+      width:100%;
+      padding:0.75rem 1rem;
+      padding-right:3rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--input-bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.875rem;
+      transition: border-color 0.2s, outline 0.2s;
+    }
+
+    .input:focus {
+      outline:2px solid var(--accent-ring);
+      outline-offset:2px;
+      border-color:var(--accent);
+    }
+
+    .password-toggle {
+      position:absolute;
+      right:1rem;
+      top:50%;
+      transform:translateY(-50%);
+      background:none;
+      border:none;
+      cursor:pointer;
+      color:var(--fg);
+      opacity:0.6;
+      padding:0;
+      display:flex;
+      align-items:center;
+    }
+
+    .password-toggle:hover { opacity:1; }
+
+    .forgot-password {
+      display:block;
+      text-align:right;
+      font-size:0.75rem;
+      color:var(--accent);
+      text-decoration:none;
+      margin-bottom:1.5rem;
+    }
+
+    .forgot-password:hover { text-decoration:underline; }
+
+    .btn-primary {
+      width:100%;
+      padding:0.75rem;
+      background:var(--accent);
+      color:white;
+      border:none;
+      border-radius:var(--radius);
+      font-family:var(--font-body);
+      font-size:0.875rem;
+      font-weight:500;
+      cursor:pointer;
+      transition:opacity 0.2s;
+    }
+
+    .btn-primary:hover { opacity:0.9; }
+
+    .footer-text {
+      text-align:center;
+      font-size:0.75rem;
+      margin-top:1.5rem;
+      color:var(--muted-text);
+    }
+
+    .footer-text a {
+      color:var(--accent);
+      text-decoration:none;
+    }
+
+    .footer-text a:hover { text-decoration:underline; }
+
+    .right-col {
+      width:40%;
+      background:linear-gradient(135deg, var(--accent) 0%, oklch(0.5 0.2 300) 100%);
+      padding:2rem;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .mockup {
+      width:90%;
+      max-width:300px;
+      background:var(--card-bg);
+      border-radius:var(--radius);
+      padding:1rem;
+      box-shadow:0 8px 32px rgba(0,0,0,0.1);
+      margin-bottom:2rem;
+    }
+
+    .mockup-header {
+      font-size:0.75rem;
+      font-weight:600;
+      color:var(--accent);
+      margin-bottom:1rem;
+    }
+
+    .mockup-nav {
+      display:flex;
+      gap:0.5rem;
+      margin-bottom:1rem;
+    }
+
+    .mockup-nav-item {
+      font-size:0.625rem;
+      padding:0.25rem 0.5rem;
+      background:var(--surface);
+      border-radius:4px;
+      color:var(--fg);
+    }
+
+    .mockup-message {
+      display:flex;
+      gap:0.5rem;
+      margin-bottom:0.75rem;
+      align-items:center;
+    }
+
+    .mockup-avatar {
+      width:24px;
+      height:24px;
+      border-radius:50%;
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.5rem;
+      font-weight:500;
+    }
+
+    .mockup-message-name {
+      font-size:0.625rem;
+      font-weight:500;
+      color:var(--fg);
+    }
+
+    .mockup-message-preview {
+      font-size:0.5rem;
+      color:var(--muted-text);
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+
+    .testimonial {
+      position:absolute;
+      bottom:2rem;
+      right:2rem;
+      width:80%;
+      max-width:300px;
+      background:var(--card-bg);
+      padding:1.5rem;
+      border-radius:var(--radius);
+      box-shadow:0 8px 32px rgba(0,0,0,0.1);
+    }
+
+    .testimonial-quote {
+      font-size:0.875rem;
+      line-height:1.5;
+      margin-bottom:1rem;
+      color:var(--fg);
+    }
+
+    .testimonial-author {
+      font-size:0.75rem;
+      color:var(--muted-text);
+    }
+
+    .testimonial-author strong { color:var(--fg); }
+
+    @media (max-width:768px) {
+      .right-col { display:none; }
+      .left-col { width:100%; padding:1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="left-col">
+      <div class="login-form">
+        <div class="logo">
+          <div class="logo-indicator"></div>
+          ReativIA CRM
+        </div>
+        <h1 class="heading">Bem-vindo de volta 👋</h1>
+        <p class="subheading">Entre na sua conta para continuar vendendo melhor</p>
+
+        <form>
+          <div class="input-container">
+            <input type="email" class="input" placeholder="seu@email.com" required>
+          </div>
+          <div class="input-container">
+            <input type="password" class="input" id="passwordInput" placeholder="Sua senha" required>
+            <button type="button" class="password-toggle" id="passwordToggle">
+              <i data-lucide="eye" style="width:16px; height:16px;"></i>
+            </button>
+          </div>
+
+          <a href="#" class="forgot-password">Esqueci a senha</a>
+          <button type="submit" class="btn-primary">Entrar</button>
+        </form>
+
+        <p class="footer-text">
+          Não tem conta? <a href="#">Criar conta grátis</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="mockup">
+        <div class="mockup-header">ReativIA</div>
+        <div class="mockup-nav">
+          <div class="mockup-nav-item">Inbox</div>
+          <div class="mockup-nav-item">Contatos</div>
+          <div class="mockup-nav-item">Deals</div>
+        </div>
+        <div class="mockup-message">
+          <div class="mockup-avatar">JS</div>
+          <div>
+            <div class="mockup-message-name">João Silva</div>
+            <div class="mockup-message-preview">Olá, gostaria de saber mais sobre...</div>
+          </div>
+        </div>
+        <div class="mockup-message">
+          <div class="mockup-avatar">AM</div>
+          <div>
+            <div class="mockup-message-name">Ana Maria</div>
+            <div class="mockup-message-preview">Quando podemos agendar uma demo?</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial">
+        <p class="testimonial-quote">"Aumentamos 40% nas vendas em 3 meses"</p>
+        <p class="testimonial-author"><strong>João Silva</strong>, CEO Acme</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    const pwdInput = document.getElementById('passwordInput');
+    const pwdToggle = document.getElementById('passwordToggle');
+    pwdToggle.addEventListener('click', () => {
+      const isPwd = pwdInput.type === 'password';
+      pwdInput.type = isPwd ? 'text' : 'password';
+      pwdToggle.querySelector('i').setAttribute('data-lucide', isPwd ? 'eye-off' : 'eye');
+      lucide.createIcons();
+    });
+    document.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('Demo only — login não implementado');
+    });
+  </script>
+</body>
+</html>

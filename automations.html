@@ -1,0 +1,1251 @@
+
+<!doctype html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reativ CRM - Automações</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --radius: 0.625rem;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --bg: oklch(1 0 0);
+      --fg: oklch(0.129 0.042 264.695);
+      --surface: oklch(0.968 0.007 247.896);
+      --border: oklch(0.929 0.013 255.508);
+      --accent: oklch(0.208 0.042 265.755);
+      --accent-ring: oklch(0.704 0.04 256.788);
+      --input-bg: oklch(1 0 0);
+      --card-bg: oklch(1 0 0);
+      --muted-text: oklch(0.5 0.02 250);
+      --sidebar-bg: oklch(0.984 0.003 247.858);
+      --green: oklch(0.6 0.2 145);
+      --red: oklch(0.577 0.245 27.325);
+      --yellow: oklch(0.8 0.15 85);
+      --orange: oklch(0.65 0.15 65);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(0.129 0.042 264.695);
+        --fg: oklch(0.984 0.003 247.858);
+        --surface: oklch(0.279 0.041 260.031);
+        --border: oklch(0.485 0.041 260.031);
+        --accent: oklch(0.704 0.04 256.788);
+        --accent-ring: oklch(0.704 0.04 256.788);
+        --input-bg: oklch(0.279 0.041 260.031);
+        --card-bg: oklch(0.279 0.041 260.031);
+        --muted-text: oklch(0.7 0.02 250);
+        --sidebar-bg: oklch(0.15 0.042 264.695);
+      }
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--fg);
+      height:100vh;
+      overflow:hidden;
+      transition: background 0.2s, color 0.2s;
+      display:flex;
+      flex-direction:column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      padding:0.75rem 1.5rem;
+      border-bottom:1px solid var(--border);
+      background:var(--bg);
+      display:flex;
+      align-items:center;
+      gap:1rem;
+      flex-shrink:0;
+      z-index:10;
+    }
+
+    .breadcrumb {
+      font-size:0.75rem;
+      color:var(--muted-text);
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+    }
+
+    .breadcrumb a {
+      color:var(--muted-text);
+      text-decoration:none;
+    }
+
+    .breadcrumb a:hover { color:var(--accent); }
+    .breadcrumb .separator { color:var(--border); }
+
+    .automation-name {
+      font-size:0.875rem;
+      font-weight:500;
+      border:1px solid transparent;
+      padding:0.25rem 0.5rem;
+      border-radius:6px;
+      background:transparent;
+      color:var(--fg);
+      font-family:var(--font-body);
+      outline:none;
+      min-width:150px;
+    }
+
+    .automation-name:hover { border-color:var(--border); }
+    .automation-name:focus { border-color:var(--accent); outline:2px solid var(--accent-ring); outline-offset:2px; }
+
+    .toggle-switch {
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+      font-size:0.75rem;
+      color:var(--muted-text);
+    }
+
+    .toggle-track {
+      width:36px;
+      height:20px;
+      border-radius:10px;
+      background:var(--surface);
+      border:1px solid var(--border);
+      cursor:pointer;
+      position:relative;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .toggle-track.active {
+      background:var(--green);
+      border-color:var(--green);
+    }
+
+    .toggle-thumb {
+      width:16px;
+      height:16px;
+      border-radius:50%;
+      background:white;
+      position:absolute;
+      top:1px;
+      left:1px;
+      transition: transform 0.2s;
+    }
+
+    .toggle-track.active .toggle-thumb {
+      transform:translateX(16px);
+    }
+
+    .topbar-actions {
+      display:flex;
+      gap:0.5rem;
+      margin-left:auto;
+    }
+
+    .btn {
+      padding:0.5rem 0.75rem;
+      border-radius:var(--radius);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      font-weight:500;
+      cursor:pointer;
+      transition: opacity 0.2s;
+      display:inline-flex;
+      align-items:center;
+      gap:0.375rem;
+    }
+
+    .btn-outline {
+      background:var(--bg);
+      color:var(--fg);
+      border:1px solid var(--border);
+    }
+
+    .btn-outline:hover { border-color:var(--accent); }
+    .btn-primary {
+      background:var(--accent);
+      color:white;
+      border:none;
+    }
+
+    .btn:hover { opacity:0.9; }
+
+    /* Main Content */
+    .main-content {
+      flex:1;
+      display:flex;
+      overflow:hidden;
+    }
+
+    /* Canvas */
+    .canvas-container {
+      flex:1;
+      position:relative;
+      overflow:hidden;
+      background:var(--bg);
+    }
+
+    .canvas-grid {
+      position:absolute;
+      top:0; left:0;
+      width:100%;
+      height:100%;
+      background-image:
+        radial-gradient(circle, var(--border) 1px, transparent 1px);
+      background-size:20px 20px;
+      opacity:0.5;
+    }
+
+    .canvas-viewport {
+      position:absolute;
+      top:0; left:0;
+      width:2000px;
+      height:1500px;
+      transform-origin:0 0;
+    }
+
+    .canvas-svg {
+      position:absolute;
+      top:0; left:0;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+      z-index:1;
+    }
+
+    .canvas-svg path {
+      stroke-width:2;
+      fill:none;
+      stroke-linecap:round;
+    }
+
+    /* Nodes */
+    .node {
+      position:absolute;
+      background:var(--card-bg);
+      border:2px solid var(--border);
+      border-radius:var(--radius);
+      padding:0.75rem 1rem;
+      min-width:200px;
+      max-width:250px;
+      cursor:pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      z-index:2;
+    }
+
+    .node:hover { border-color:var(--accent); }
+    .node.selected {
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px var(--accent-ring);
+    }
+
+    .node-trigger { border-color:var(--green); }
+    .node-condition { border-color:var(--orange); }
+    .node-action { border-color:var(--accent); }
+    .node-ai {
+      border:2px solid transparent;
+      background:
+        linear-gradient(var(--card-bg), var(--card-bg)) padding-box,
+        linear-gradient(135deg, var(--accent), oklch(0.5 0.2 300), var(--accent-ring)) border-box;
+    }
+
+    .node-delay { border-color:var(--muted-text); }
+
+    .node-header {
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+      margin-bottom:0.375rem;
+    }
+
+    .node-icon {
+      width:24px;
+      height:24px;
+      border-radius:6px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+    }
+
+    .node-trigger .node-icon { background:oklch(0.95 0.05 145); color:var(--green); }
+    .node-condition .node-icon { background:oklch(0.95 0.05 65); color:var(--orange); }
+    .node-action .node-icon { background:oklch(0.95 0.05 265); color:var(--accent); }
+    .node-ai .node-icon { background:linear-gradient(135deg, var(--accent), oklch(0.5 0.2 300)); color:white; }
+    .node-delay .node-icon { background:var(--surface); color:var(--muted-text); }
+
+    .node-title {
+      font-size:0.75rem;
+      font-weight:500;
+      line-height:1.3;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+
+    .node-desc {
+      font-size:0.6875rem;
+      color:var(--muted-text);
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+
+    .node-ports {
+      display:flex;
+      justify-content:space-between;
+      margin-top:0.5rem;
+    }
+
+    .port {
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:var(--border);
+      cursor:crosshair;
+    }
+
+    .port-out { background:var(--accent); }
+    .port-yes { background:var(--green); }
+    .port-no { background:var(--red); }
+
+    /* Branch Labels */
+    .branch-label {
+      position:absolute;
+      font-size:0.625rem;
+      font-weight:600;
+      padding:0.125rem 0.375rem;
+      border-radius:0.5rem;
+      z-index:3;
+    }
+
+    .branch-yes {
+      background:oklch(0.95 0.05 145);
+      color:var(--green);
+    }
+
+    .branch-no {
+      background:oklch(0.95 0.05 25);
+      color:var(--red);
+    }
+
+    /* Add Node Button */
+    .add-node-btn {
+      position:absolute;
+      width:24px;
+      height:24px;
+      border-radius:50%;
+      background:var(--surface);
+      border:1px solid var(--border);
+      color:var(--muted-text);
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.75rem;
+      z-index:3;
+      opacity:0;
+      transition: opacity 0.15s, background 0.15s;
+    }
+
+    .add-node-btn:hover {
+      opacity:1 !important;
+      background:var(--accent);
+      color:white;
+      border-color:var(--accent);
+    }
+
+    .node:hover + .add-node-btn,
+    .add-node-btn:hover { opacity:1; }
+
+    /* Canvas Controls */
+    .canvas-controls {
+      position:absolute;
+      bottom:1rem;
+      right:1rem;
+      display:flex;
+      flex-direction:column;
+      gap:0.5rem;
+      z-index:5;
+    }
+
+    .canvas-control-btn {
+      width:32px;
+      height:32px;
+      border-radius:var(--radius);
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      color:var(--fg);
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transition: border-color 0.15s;
+    }
+
+    .canvas-control-btn:hover { border-color:var(--accent); }
+
+    .minimap {
+      position:absolute;
+      bottom:1rem;
+      left:1rem;
+      width:140px;
+      height:100px;
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      overflow:hidden;
+      z-index:5;
+    }
+
+    .minimap-viewport {
+      position:absolute;
+      border:1px solid var(--accent);
+      background:oklch(0.208 0.042 265.755 / 0.1);
+      border-radius:2px;
+    }
+
+    .minimap-node {
+      position:absolute;
+      border-radius:1px;
+      background:var(--accent);
+    }
+
+    /* Config Panel */
+    .config-panel {
+      width:320px;
+      border-left:1px solid var(--border);
+      background:var(--bg);
+      display:flex;
+      flex-direction:column;
+      flex-shrink:0;
+      overflow:hidden;
+    }
+
+    .config-header {
+      padding:1rem 1.25rem;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+    }
+
+    .config-icon {
+      width:28px;
+      height:28px;
+      border-radius:var(--radius);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .config-icon.trigger { background:oklch(0.95 0.05 145); color:var(--green); }
+    .config-icon.condition { background:oklch(0.95 0.05 65); color:var(--orange); }
+    .config-icon.action { background:oklch(0.95 0.05 265); color:var(--accent); }
+    .config-icon.ai { background:linear-gradient(135deg, var(--accent), oklch(0.5 0.2 300)); color:white; }
+    .config-icon.delay { background:var(--surface); color:var(--muted-text); }
+
+    .config-title {
+      font-size:0.875rem;
+      font-weight:600;
+    }
+
+    .config-body {
+      flex:1;
+      overflow-y:auto;
+      padding:1.25rem;
+    }
+
+    .config-section {
+      margin-bottom:1.25rem;
+    }
+
+    .config-label {
+      font-size:0.75rem;
+      font-weight:500;
+      color:var(--muted-text);
+      text-transform:uppercase;
+      letter-spacing:0.05em;
+      margin-bottom:0.5rem;
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+    }
+
+    .config-input {
+      width:100%;
+      padding:0.5rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--input-bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      outline:none;
+      transition: border-color 0.2s;
+    }
+
+    .config-input:focus { border-color:var(--accent); outline:2px solid var(--accent-ring); outline-offset:2px; }
+
+    .config-select {
+      width:100%;
+      padding:0.5rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--input-bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      cursor:pointer;
+      outline:none;
+    }
+
+    .config-select:focus { border-color:var(--accent); }
+
+    .config-row {
+      display:flex;
+      gap:0.5rem;
+      margin-bottom:0.5rem;
+    }
+
+    .config-row .config-input { flex:1; }
+
+    .config-btn {
+      padding:0.375rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:6px;
+      background:var(--bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.6875rem;
+      cursor:pointer;
+      transition: border-color 0.15s;
+      width:100%;
+      text-align:left;
+    }
+
+    .config-btn:hover { border-color:var(--accent); }
+
+    .config-footer {
+      padding:1rem 1.25rem;
+      border-top:1px solid var(--border);
+    }
+
+    .test-btn {
+      width:100%;
+      padding:0.5rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      font-weight:500;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:0.375rem;
+      transition: border-color 0.15s;
+    }
+
+    .test-btn:hover { border-color:var(--accent); }
+
+    /* Slider */
+    .slider-container {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+    }
+
+    .slider {
+      flex:1;
+      -webkit-appearance:none;
+      height:4px;
+      border-radius:2px;
+      background:var(--surface);
+      outline:none;
+    }
+
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance:none;
+      width:12px;
+      height:12px;
+      border-radius:50%;
+      background:var(--accent);
+      cursor:pointer;
+    }
+
+    .slider-value {
+      font-size:0.75rem;
+      font-weight:500;
+      min-width:2rem;
+      text-align:right;
+    }
+
+    /* Bottom Bar */
+    .bottombar {
+      padding:0.5rem 1.5rem;
+      border-top:1px solid var(--border);
+      background:var(--bg);
+      display:flex;
+      align-items:center;
+      gap:1rem;
+      flex-shrink:0;
+      font-size:0.75rem;
+    }
+
+    .execution-status {
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+    }
+
+    .status-dot {
+      width:6px;
+      height:6px;
+      border-radius:50%;
+    }
+
+    .status-dot.success { background:var(--green); }
+    .status-dot.error { background:var(--red); }
+    .status-dot.running { background:var(--yellow); }
+
+    .status-text { color:var(--muted-text); }
+    .status-text strong { color:var(--fg); font-weight:500; }
+
+    .logs-link {
+      margin-left:auto;
+      color:var(--accent);
+      text-decoration:none;
+      display:flex;
+      align-items:center;
+      gap:0.25rem;
+    }
+
+    .logs-link:hover { text-decoration:underline; }
+
+    .history-toggle {
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+      color:var(--muted-text);
+      cursor:pointer;
+      background:none;
+      border:none;
+      font-family:var(--font-body);
+      font-size:0.75rem;
+    }
+
+    .history-toggle:hover { color:var(--fg); }
+
+    @media (max-width:1280px) {
+      .config-panel { width:280px; }
+    }
+
+    @media (max-width:1024px) {
+      .config-panel { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="breadcrumb">
+      <a href="#">Automações</a>
+      <span class="separator">›</span>
+      <span>Nova automação</span>
+    </div>
+
+    <input type="text" class="automation-name" value="Boas-vindas WhatsApp" spellcheck="false">
+
+    <div class="toggle-switch">
+      <span>Ativa</span>
+      <div class="toggle-track active" id="toggleTrack" onclick="this.classList.toggle('active')">
+        <div class="toggle-thumb"></div>
+      </div>
+      <span>Pausada</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn btn-outline">
+        <i data-lucide="play" style="width:14px; height:14px;"></i>
+        Testar
+      </button>
+      <button class="btn btn-outline">
+        <i data-lucide="save" style="width:14px; height:14px;"></i>
+        Salvar rascunho
+      </button>
+      <button class="btn btn-primary">
+        <i data-lucide="send" style="width:14px; height:14px;"></i>
+        Publicar
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Canvas -->
+    <div class="canvas-container" id="canvasContainer">
+      <div class="canvas-grid"></div>
+
+      <div class="canvas-viewport" id="canvasViewport">
+        <!-- SVG Connections -->
+        <svg class="canvas-svg" id="canvasSvg">
+          <path id="conn1" stroke="var(--accent)" />
+          <path id="conn2" stroke="var(--accent)" />
+          <path id="conn3" stroke="var(--orange)" />
+          <path id="conn4" stroke="var(--green)" />
+          <path id="conn5" stroke="var(--red)" />
+          <path id="conn6" stroke="var(--accent)" />
+          <path id="conn7" stroke="var(--accent)" />
+        </svg>
+
+        <!-- Node 1: Trigger -->
+        <div class="node node-trigger selected" id="node1" style="left:100px; top:50px;" onclick="selectNode('trigger')">
+          <div class="node-header">
+            <div class="node-icon">
+              <i data-lucide="zap" style="width:12px; height:12px;"></i>
+            </div>
+            <div>
+              <div class="node-title">Quando mensagem recebida</div>
+              <div class="node-desc">WhatsApp: +55 11 9...</div>
+            </div>
+          </div>
+          <div class="node-ports">
+            <div></div>
+            <div class="port port-out"></div>
+          </div>
+        </div>
+
+        <!-- Add button 1 -->
+        <div class="add-node-btn" style="left:210px; top:82px;" onclick="addNode()">
+          <i data-lucide="plus" style="width:12px; height:12px;"></i>
+        </div>
+
+        <!-- Node 2: Condition -->
+        <div class="node node-condition" id="node2" style="left:100px; top:200px;" onclick="selectNode('condition')">
+          <div class="node-header">
+            <div class="node-icon">
+              <i data-lucide="git-branch" style="width:12px; height:12px;"></i>
+            </div>
+            <div>
+              <div class="node-title">Se contém palavra</div>
+              <div class="node-desc">"preço", "valor", "plano"</div>
+            </div>
+          </div>
+          <div class="node-ports">
+            <div class="port"></div>
+            <div class="port port-yes"></div>
+          </div>
+        </div>
+
+        <!-- Branch Labels -->
+        <div class="branch-label branch-yes" style="left:320px; top:210px;">SIM</div>
+        <div class="branch-label branch-no" style="left:40px; top:380px;">NÃO</div>
+
+        <!-- Add button 2 -->
+        <div class="add-node-btn" style="left:210px; top:232px;" onclick="addNode()">
+          <i data-lucide="plus" style="width:12px; height:12px;"></i>
+        </div>
+
+        <!-- Node 3: AI Action (YES path) -->
+        <div class="node node-ai" id="node3" style="left:300px; top:200px;" onclick="selectNode('ai')">
+          <div class="node-header">
+            <div class="node-icon">
+              <i data-lucide="sparkle" style="width:12px; height:12px;"></i>
+            </div>
+            <div>
+              <div class="node-title">✨ Responder com IA</div>
+              <div class="node-desc">Base: Preços 2026</div>
+            </div>
+          </div>
+          <div class="node-ports">
+            <div class="port port-yes"></div>
+            <div class="port port-out"></div>
+          </div>
+        </div>
+
+        <!-- Node 4: Action (after AI) -->
+        <div class="node node-action" id="node4" style="left:300px; top:350px;" onclick="selectNode('action1')">
+          <div class="node-header">
+            <div class="node-icon">
+              <i data-lucide="user-plus" style="width:12px; height:12px;"></i>
+            </div>
+            <div>
+              <div class="node-title">Atribuir a usuário</div>
+              <div class="node-desc">Vendedor: Marina</div>
+            </div>
+          </div>
+          <div class="node-ports">
+            <div class="port"></div>
+            <div class="port port-out"></div>
+          </div>
+        </div>
+
+        <!-- Node 5: Delay (NO path) -->
+        <div class="node node-delay" id="node5" style="left:50px; top:380px;" onclick="selectNode('delay')">
+          <div class="node-header">
+            <div class="node-icon">
+              <i data-lucide="clock" style="width:12px; height:12px;"></i>
+            </div>
+            <div>
+              <div class="node-title">Aguardar 5 minutos</div>
+              <div class="node-desc">Antes de responder</div>
+            </div>
+          </div>
+          <div class="node-ports">
+            <div class="port port-no"></div>
+            <div class="port port-out"></div>
+          </div>
+        </div>
+
+        <!-- Node 6: Action (after delay) -->
+        <div class="node node-action" id="node6" style="left:50px; top:530px;" onclick="selectNode('action2')">
+          <div class="node-header">
+            <div class="node-icon">
+              <i data-lucide="send" style="width:12px; height:12px;"></i>
+            </div>
+            <div>
+              <div class="node-title">Enviar mensagem</div>
+              <div class="node-desc">Template: Boas-vindas</div>
+            </div>
+          </div>
+          <div class="node-ports">
+            <div class="port"></div>
+            <div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minimap -->
+      <div class="minimap">
+        <div class="minimap-viewport" style="left:5%; top:5%; width:60%; height:50%;"></div>
+        <div class="minimap-node" style="left:8%; top:8%; width:15%; height:8%;"></div>
+        <div class="minimap-node" style="left:8%; top:25%; width:15%; height:8%;"></div>
+        <div class="minimap-node" style="left:35%; top:25%; width:15%; height:8%;"></div>
+      </div>
+
+      <!-- Canvas Controls -->
+      <div class="canvas-controls">
+        <button class="canvas-control-btn" onclick="zoomIn()">
+          <i data-lucide="zoom-in" style="width:14px; height:14px;"></i>
+        </button>
+        <button class="canvas-control-btn" onclick="zoomOut()">
+          <i data-lucide="zoom-out" style="width:14px; height:14px;"></i>
+        </button>
+        <button class="canvas-control-btn" onclick="fitToScreen()">
+          <i data-lucide="maximize-2" style="width:14px; height:14px;"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Config Panel -->
+    <aside class="config-panel" id="configPanel">
+      <div class="config-header">
+        <div class="config-icon trigger" id="configIcon">
+          <i data-lucide="zap" style="width:14px; height:14px;"></i>
+        </div>
+        <div class="config-title" id="configTitle">Quando mensagem recebida</div>
+      </div>
+
+      <div class="config-body" id="configBody">
+        <!-- Trigger Config -->
+        <div class="config-section">
+          <div class="config-label">
+            <i data-lucide="message-circle" style="width:12px; height:12px;"></i>
+            Canal
+          </div>
+          <select class="config-select">
+            <option>WhatsApp</option>
+            <option>Instagram</option>
+            <option>Email</option>
+            <option>Webchat</option>
+          </select>
+        </div>
+
+        <div class="config-section">
+          <div class="config-label">
+            <i data-lucide="smartphone" style="width:12px; height:12px;"></i>
+            Número
+          </div>
+          <select class="config-select">
+            <option>+55 11 99999-9999</option>
+            <option>+55 21 99999-8888</option>
+          </select>
+        </div>
+
+        <div class="config-section">
+          <div class="config-label">
+            <i data-lucide="filter" style="width:12px; height:12px;"></i>
+            Filtros
+          </div>
+          <button class="config-btn">
+            + Adicionar filtro
+          </button>
+        </div>
+      </div>
+
+      <div class="config-footer">
+        <button class="test-btn" onclick="testNode()">
+          <i data-lucide="play" style="width:14px; height:14px;"></i>
+          Testar este passo
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Bottom Bar -->
+  <footer class="bottombar">
+    <button class="history-toggle">
+      <i data-lucide="chevron-up" style="width:14px; height:14px;"></i>
+      Histórico de execuções
+    </button>
+
+    <div class="execution-status">
+      <div class="status-dot success"></div>
+      <div class="status-text">
+        Última execução: <strong>há 5 min</strong> — Sucesso
+      </div>
+    </div>
+
+    <a href="#" class="logs-link">
+      <i data-lucide="file-text" style="width:12px; height:12px;"></i>
+      Ver logs
+    </a>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // Node selection
+    let selectedNode = 'trigger';
+
+    const nodeConfigs = {
+      trigger: {
+        icon: 'zap',
+        iconClass: 'trigger',
+        title: 'Quando mensagem recebida',
+        body: `
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="message-circle" style="width:12px; height:12px;"></i>
+              Canal
+            </div>
+            <select class="config-select">
+              <option>WhatsApp</option>
+              <option>Instagram</option>
+              <option>Email</option>
+              <option>Webchat</option>
+            </select>
+          </div>
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="smartphone" style="width:12px; height:12px;"></i>
+              Número
+            </div>
+            <select class="config-select">
+              <option>+55 11 99999-9999</option>
+              <option>+55 21 99999-8888</option>
+            </select>
+          </div>
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="filter" style="width:12px; height:12px;"></i>
+              Filtros
+            </div>
+            <button class="config-btn">+ Adicionar filtro</button>
+          </div>
+        `
+      },
+      condition: {
+        icon: 'git-branch',
+        iconClass: 'condition',
+        title: 'Se contém palavra',
+        body: `
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="type" style="width:12px; height:12px;"></i>
+              Campo
+            </div>
+            <select class="config-select">
+              <option>Corpo da mensagem</option>
+              <option>Assunto</option>
+              <option>Remetente</option>
+            </select>
+          </div>
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="search" style="width:12px; height:12px;"></i>
+              Operador
+            </div>
+            <select class="config-select">
+              <option>Contém</option>
+              <option>Não contém</option>
+              <option>Igual a</option>
+            </select>
+          </div>
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="hash" style="width:12px; height:12px;"></i>
+              Palavras-chave
+            </div>
+            <input type="text" class="config-input" value="preço, valor, plano, orçamento">
+          </div>
+        `
+      },
+      ai: {
+        icon: 'sparkle',
+        iconClass: 'ai',
+        title: '✨ Responder com IA',
+        body: `
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="brain" style="width:12px; height:12px;"></i>
+              Modelo
+            </div>
+            <select class="config-select">
+              <option>GPT-4o</option>
+              <option>Claude 3.5 Sonnet</option>
+              <option>Reativ-AI v2</option>
+            </select>
+          </div>
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="thermometer" style="width:12px; height:12px;"></i>
+              Temperatura
+            </div>
+            <div class="slider-container">
+              <input type="range" class="slider" min="0" max="100" value="30" id="tempSlider">
+              <span class="slider-value" id="tempValue">0.3</span>
+            </div>
+          </div>
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="book-open" style="width:12px; height:12px;"></i>
+              Base de Conhecimento
+            </div>
+            <select class="config-select">
+              <option>Tabela de Preços 2026</option>
+              <option>FAQ - Perguntas Frequentes</option>
+              <option>Todas as bases</option>
+            </select>
+          </div>
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="shield" style="width:12px; height:12px;"></i>
+              Fallback
+            </div>
+            <select class="config-select">
+              <option>Notificar vendedor</option>
+              <option>Enviar mensagem padrão</option>
+              <option>Ignorar</option>
+            </select>
+          </div>
+        `
+      },
+      action1: {
+        icon: 'user-plus',
+        iconClass: 'action',
+        title: 'Atribuir a usuário',
+        body: `
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="user" style="width:12px; height:12px;"></i>
+              Usuário
+            </div>
+            <select class="config-select">
+              <option>Marina Silva</option>
+              <option>João Santos</option>
+              <option>Próximo disponível</option>
+            </select>
+          </div>
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="bell" style="width:12px; height:12px;"></i>
+              Notificar
+            </div>
+            <button class="config-btn">Ativado</button>
+          </div>
+        `
+      },
+      delay: {
+        icon: 'clock',
+        iconClass: 'delay',
+        title: 'Aguardar 5 minutos',
+        body: `
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="clock" style="width:12px; height:12px;"></i>
+              Duração
+            </div>
+            <div class="config-row">
+              <input type="number" class="config-input" value="5" style="max-width:80px;">
+              <select class="config-select">
+                <option>Minutos</option>
+                <option>Horas</option>
+                <option>Dias</option>
+              </select>
+            </div>
+          </div>
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="calendar" style="width:12px; height:12px;"></i>
+              Horário comercial
+            </div>
+            <button class="config-btn">Desativado</button>
+          </div>
+        `
+      },
+      action2: {
+        icon: 'send',
+        iconClass: 'action',
+        title: 'Enviar mensagem',
+        body: `
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="file-text" style="width:12px; height:12px;"></i>
+              Template
+            </div>
+            <select class="config-select">
+              <option>Boas-vindas WhatsApp</option>
+              <option>Resposta Rápida 1</option>
+              <option>Novo template...</option>
+            </select>
+          </div>
+          <div class="config-section">
+            <div class="config-label">
+              <i data-lucide="edit" style="width:12px; height:12px;"></i>
+              Variáveis
+            </div>
+            <div style="font-size:0.75rem; color:var(--muted-text); line-height:1.6;">
+              {{nome}}, {{empresa}}, {{vendedor}}
+            </div>
+          </div>
+        `
+      }
+    };
+
+    function selectNode(nodeId) {
+      selectedNode = nodeId;
+
+      // Update node selection visual
+      document.querySelectorAll('.node').forEach(n => n.classList.remove('selected'));
+      const nodeEl = document.getElementById('node' + nodeId.charAt(nodeId.length-1));
+      if (nodeEl) nodeEl.classList.add('selected');
+
+      // Update config panel
+      const config = nodeConfigs[nodeId];
+      if (!config) return;
+
+      document.getElementById('configIcon').className = 'config-icon ' + config.iconClass;
+      document.getElementById('configIcon').innerHTML = '<i data-lucide="' + config.icon + '" style="width:14px; height:14px;"></i>';
+      document.getElementById('configTitle').textContent = config.title;
+      document.getElementById('configBody').innerHTML = config.body;
+
+      lucide.createIcons();
+
+      // Add temp slider handler if AI node
+      if (nodeId === 'ai') {
+        const slider = document.getElementById('tempSlider');
+        const value = document.getElementById('tempValue');
+        if (slider && value) {
+          slider.addEventListener('input', function() {
+            value.textContent = (this.value / 100).toFixed(1);
+          });
+        }
+      }
+    }
+
+    // Bezier curves
+    function updateConnections() {
+      const connections = [
+        { id: 'conn1', from: 'node1', to: 'node2', fromPort: 'out', toPort: '' },
+        { id: 'conn2', from: 'node2', to: 'node3', fromPort: 'yes', toPort: 'yes' },
+        { id: 'conn3', from: 'node3', to: 'node4', fromPort: 'out', toPort: '' },
+        { id: 'conn4', from: 'node2', to: 'node5', fromPort: 'no', toPort: 'no' },
+        { id: 'conn5', from: 'node5', to: 'node6', fromPort: 'out', toPort: '' },
+        { id: 'conn6', from: 'node4', to: 'node6', fromPort: 'out', toPort: '' }
+      ];
+
+      connections.forEach(conn => {
+        const fromEl = document.getElementById(conn.from);
+        const toEl = document.getElementById(conn.to);
+        if (!fromEl || !toEl) return;
+
+        const vp = document.getElementById('canvasViewport');
+        const vpRect = vp.getBoundingClientRect();
+
+        const fromRect = fromEl.getBoundingClientRect();
+        const toRect = toEl.getBoundingClientRect();
+
+        let x1, y1, x2, y2;
+
+        if (conn.fromPort === 'out') {
+          x1 = fromRect.left + fromRect.width - vpRect.left;
+          y1 = fromRect.top + fromRect.height / 2 - vpRect.top;
+        } else if (conn.fromPort === 'yes') {
+          x1 = fromRect.right - vpRect.left;
+          y1 = fromRect.top + fromRect.height / 2 - vpRect.top;
+        } else {
+          x1 = fromRect.left - vpRect.left;
+          y1 = fromRect.top + fromRect.height / 2 - vpRect.top;
+        }
+
+        if (conn.toPort === 'yes') {
+          x2 = toRect.left - vpRect.left;
+          y2 = toRect.top + toRect.height / 2 - vpRect.top;
+        } else if (conn.toPort === 'no') {
+          x2 = toRect.right - vpRect.left;
+          y2 = toRect.top + toRect.height / 2 - vpRect.top;
+        } else {
+          x2 = toRect.left - vpRect.left;
+          y2 = toRect.top + toRect.height / 2 - vpRect.top;
+        }
+
+        const dx = Math.abs(x2 - x1) * 0.5;
+        const path = document.getElementById(conn.id);
+        path.setAttribute('d', `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
+      });
+    }
+
+    // Zoom
+    let zoom = 1;
+    function zoomIn() {
+      zoom = Math.min(zoom + 0.1, 2);
+      applyZoom();
+    }
+
+    function zoomOut() {
+      zoom = Math.max(zoom - 0.1, 0.5);
+      applyZoom();
+    }
+
+    function fitToScreen() {
+      zoom = 1;
+      applyZoom();
+    }
+
+    function applyZoom() {
+      document.getElementById('canvasViewport').style.transform = `scale(${zoom})`;
+      setTimeout(updateConnections, 50);
+    }
+
+    // Test node
+    function testNode() {
+      alert('Testando nó: ' + selectedNode);
+    }
+
+    function addNode() {
+      alert('Adicionar novo nó');
+    }
+
+    // Init
+    setTimeout(updateConnections, 100);
+    window.addEventListener('resize', updateConnections);
+  </script>
+</body>
+</html>

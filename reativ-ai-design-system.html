@@ -1,0 +1,573 @@
+
+<!doctype html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reativ-AI Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg: oklch(1 0 0);
+      --surface: oklch(0.968 0.007 247.896);
+      --fg: oklch(0.129 0.042 264.695);
+      --muted: oklch(0.929 0.013 255.508);
+      --border: oklch(0.929 0.013 255.508);
+      --accent: oklch(0.208 0.042 265.755);
+      --accent-ring: oklch(0.704 0.04 256.788);
+      --destructive: oklch(0.577 0.245 27.325);
+      --radius: 0.625rem;
+      --font-display: 'Inter', 'Geist', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --font-body: 'Inter', 'Geist', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+
+    .dark {
+      --bg: oklch(0.129 0.042 264.695);
+      --surface: oklch(0.279 0.041 260.031);
+      --fg: oklch(0.984 0.003 247.858);
+      --muted: oklch(0.485 0.041 260.031);
+      --border: oklch(0.485 0.041 260.031);
+      --accent: oklch(0.704 0.04 256.788);
+      --accent-ring: oklch(0.704 0.04 256.788);
+    }
+
+    * {
+      margin:0;
+      padding:0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .header {
+      padding:1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top:0;
+      background: var(--bg);
+      z-index: 10;
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    .dark-toggle {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding:0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      gap:0.5rem;
+      cursor: pointer;
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size:0.875rem;
+    }
+
+    .dark-toggle:hover {
+      border-color: var(--accent);
+    }
+
+    .main {
+      max-width:1200px;
+      margin:0 auto;
+      padding:2rem;
+    }
+
+    .section {
+      margin-bottom:4rem;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size:1.5rem;
+      font-weight:600;
+      margin-bottom:1.5rem;
+      padding-bottom:0.75rem;
+      border-bottom:2px solid var(--accent);
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap:1.5rem;
+    }
+
+    .color-card {
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .color-swatch {
+      height:100px;
+      width:100%;
+    }
+
+    .color-info {
+      padding:1rem;
+      background: var(--surface);
+    }
+
+    .color-token {
+      font-family: var(--font-mono);
+      font-size:0.75rem;
+      color: var(--accent);
+      margin-bottom:0.25rem;
+    }
+
+    .color-value {
+      font-family: var(--font-mono);
+      font-size:0.875rem;
+      margin-bottom:0.25rem;
+    }
+
+    .color-oklch {
+      font-family: var(--font-mono);
+      font-size:0.75rem;
+      color: var(--muted);
+    }
+
+    .type-grid {
+      display: grid;
+      gap:1.5rem;
+    }
+
+    .type-item {
+      padding:1rem;
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .type-label {
+      font-family: var(--font-mono);
+      font-size:0.75rem;
+      color: var(--accent);
+      margin-bottom:0.5rem;
+    }
+
+    .type-display {
+      font-family: var(--font-display);
+      font-size:2rem;
+      font-weight:600;
+      line-height:1.2;
+    }
+
+    .type-h1 {
+      font-family: var(--font-display);
+      font-size:1.5rem;
+      font-weight:600;
+      line-height:1.3;
+    }
+
+    .type-h2 {
+      font-family: var(--font-display);
+      font-size:1.125rem;
+      font-weight:600;
+      line-height:1.4;
+    }
+
+    .type-body {
+      font-size:0.875rem;
+      line-height:1.5;
+    }
+
+    .type-small {
+      font-size:0.75rem;
+      line-height:1.5;
+    }
+
+    .type-micro {
+      font-size:0.6875rem;
+      font-weight:500;
+      text-transform: uppercase;
+      letter-spacing:0.05em;
+      line-height:1.5;
+    }
+
+    .component-grid {
+      display: grid;
+      gap:2rem;
+    }
+
+    .component-group {
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding:1.5rem;
+      background: var(--surface);
+    }
+
+    .component-group-title {
+      font-family: var(--font-display);
+      font-size:1.125rem;
+      font-weight:600;
+      margin-bottom:1rem;
+    }
+
+    .btn {
+      padding:0.5rem 1rem;
+      border-radius: var(--radius);
+      font-family: var(--font-body);
+      font-size:0.875rem;
+      font-weight:500;
+      cursor: pointer;
+      border:1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap:0.5rem;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      opacity:0.9;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--fg);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--fg);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface);
+    }
+
+    .btn-destructive {
+      background: var(--destructive);
+      color: white;
+      border-color: var(--destructive);
+    }
+
+    .btn-ai {
+      background: linear-gradient(90deg, var(--accent), oklch(0.5 0.2 300), var(--accent-ring));
+      color: white;
+      border: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-ai::after {
+      content: '';
+      position: absolute;
+      top:0;
+      left:-100%;
+      width:100%;
+      height:100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn-ai:hover::after {
+      left:100%;
+    }
+
+    .input {
+      padding:0.5rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size:0.875rem;
+      width:100%;
+      max-width:300px;
+    }
+
+    .input:focus {
+      outline:2px solid var(--accent-ring);
+      outline-offset:2px;
+      border-color: var(--accent);
+    }
+
+    .card {
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding:1.5rem;
+      background: var(--bg);
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-weight:600;
+      margin-bottom:0.5rem;
+    }
+
+    .avatar {
+      width:40px;
+      height:40px;
+      border-radius:50%;
+      background: var(--accent);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size:0.875rem;
+      font-weight:500;
+      position: relative;
+    }
+
+    .avatar-online::after {
+      content: '';
+      position: absolute;
+      bottom:0;
+      right:0;
+      width:10px;
+      height:10px;
+      background: oklch(0.6 0.2 145);
+      border-radius:50%;
+      border:2px solid var(--bg);
+    }
+
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap:0.25rem;
+      padding:0.25rem 0.5rem;
+      border-radius:1rem;
+      background: var(--accent);
+      color: white;
+      font-size:0.75rem;
+      font-weight:500;
+      box-shadow:0 0 8px oklch(0.5 0.2 265 / 0.3);
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap:1rem;
+    }
+
+    .chart-swatch {
+      height:60px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-family: var(--font-mono);
+      font-size:0.75rem;
+    }
+
+    @media (max-width:768px) {
+      .main {
+        padding:1rem;
+      }
+
+      .color-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">Reativ-AI</div>
+    <button class="dark-toggle" id="darkToggle">
+      <i data-lucide="moon"></i>
+      <span>Dark Mode</span>
+    </button>
+  </header>
+
+  <main class="main">
+    <section class="section">
+      <h2 class="section-title">Color Palette</h2>
+      <div class="color-grid">
+        <div class="color-card">
+          <div class="color-swatch" style="background: var(--bg);"></div>
+          <div class="color-info">
+            <div class="color-token">--bg</div>
+            <div class="color-value">#FFFFFF</div>
+            <div class="color-oklch">oklch(1 0 0)</div>
+          </div>
+        </div>
+        <div class="color-card">
+          <div class="color-swatch" style="background: var(--surface);"></div>
+          <div class="color-info">
+            <div class="color-token">--surface</div>
+            <div class="color-value">#F5F5F3</div>
+            <div class="color-oklch">oklch(0.968 0.007 247.896)</div>
+          </div>
+        </div>
+        <div class="color-card">
+          <div class="color-swatch" style="background: var(--fg);"></div>
+          <div class="color-info">
+            <div class="color-token">--fg</div>
+            <div class="color-value">#1C1917</div>
+            <div class="color-oklch">oklch(0.129 0.042 264.695)</div>
+          </div>
+        </div>
+        <div class="color-card">
+          <div class="color-swatch" style="background: var(--accent);"></div>
+          <div class="color-info">
+            <div class="color-token">--accent</div>
+            <div class="color-value">#3F3BFA</div>
+            <div class="color-oklch">oklch(0.208 0.042 265.755)</div>
+          </div>
+        </div>
+        <div class="color-card">
+          <div class="color-swatch" style="background: var(--destructive);"></div>
+          <div class="color-info">
+            <div class="color-token">--destructive</div>
+            <div class="color-value">#D32F2F</div>
+            <div class="color-oklch">oklch(0.577 0.245 27.325)</div>
+          </div>
+        </div>
+        <div class="color-card">
+          <div class="color-swatch" style="background: var(--border);"></div>
+          <div class="color-info">
+            <div class="color-token">--border</div>
+            <div class="color-value">#ECECEA</div>
+            <div class="color-oklch">oklch(0.929 0.013 255.508)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Chart Colors</h2>
+      <div class="chart-grid">
+        <div class="chart-swatch" style="background: #D4442A;">Chart 1</div>
+        <div class="chart-swatch" style="background: #49A978;">Chart 2</div>
+        <div class="chart-swatch" style="background: #6B8FCA;">Chart 3</div>
+        <div class="chart-swatch" style="background: #DEB84D;">Chart 4</div>
+        <div class="chart-swatch" style="background: #C47D3B;">Chart 5</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Typography</h2>
+      <div class="type-grid">
+        <div class="type-item">
+          <div class="type-label">Display (32px / 600)</div>
+          <div class="type-display">Vamos acelerar essas vendas?</div>
+        </div>
+        <div class="type-item">
+          <div class="type-label">H1 (24px / 600)</div>
+          <div class="type-h1">Gerencie conversas em um só lugar</div>
+        </div>
+        <div class="type-item">
+          <div class="type-label">H2 (18px / 600)</div>
+          <div class="type-h2">Análise de IA concluída</div>
+        </div>
+        <div class="type-item">
+          <div class="type-label">Body (14px / 400)</div>
+          <div class="type-body">O Reativ-AI unifica WhatsApp, Instagram, Email e Webchat em uma única caixa de entrada, com recursos de IA para ajudar sua equipe de vendas.</div>
+        </div>
+        <div class="type-item">
+          <div class="type-label">Small (12px / 400)</div>
+          <div class="type-small">Atualizado em 09/05/2026</div>
+        </div>
+        <div class="type-item">
+          <div class="type-label">Micro (11px / 500 uppercase)</div>
+          <div class="type-micro">Vendas B2B</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Component Library</h2>
+      <div class="component-grid">
+        <div class="component-group">
+          <h3 class="component-group-title">Buttons</h3>
+          <div style="display: flex; gap:1rem; flex-wrap: wrap;">
+            <button class="btn btn-primary">Primary</button>
+            <button class="btn btn-secondary">Secondary</button>
+            <button class="btn btn-ghost">Ghost</button>
+            <button class="btn btn-destructive">Destructive</button>
+            <button class="btn btn-ai">
+              <i data-lucide="sparkle" style="width:14px; height:14px;"></i>
+              AI Action
+            </button>
+          </div>
+        </div>
+
+        <div class="component-group">
+          <h3 class="component-group-title">Inputs</h3>
+          <input type="text" class="input" placeholder="Digite sua mensagem...">
+        </div>
+
+        <div class="component-group">
+          <h3 class="component-group-title">Cards</h3>
+          <div class="card">
+            <div class="card-title">Lead Scoring</div>
+            <p class="type-body">Pontuação de lead gerada por IA com base em interações.</p>
+          </div>
+        </div>
+
+        <div class="component-group">
+          <h3 class="component-group-title">Avatars</h3>
+          <div style="display: flex; gap:1rem;">
+            <div class="avatar">JS</div>
+            <div class="avatar avatar-online">ML</div>
+          </div>
+        </div>
+
+        <div class="component-group">
+          <h3 class="component-group-title">AI Components</h3>
+          <div style="display: flex; gap:1rem; align-items: center; flex-wrap: wrap;">
+            <span class="ai-badge">
+              <i data-lucide="sparkle" style="width:12px; height:12px;"></i>
+              AI
+            </span>
+            <div class="card" style="padding:1rem; flex:1; min-width:200px;">
+              <div style="display: flex; gap:0.5rem; align-items: center;">
+                <i data-lucide="sparkle" style="color: var(--accent); width:16px; height:16px;"></i>
+                <span>Sugestão de IA: Responder com proposta comercial</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    lucide.createIcons();
+
+    const darkToggle = document.getElementById('darkToggle');
+    const html = document.documentElement;
+
+    darkToggle.addEventListener('click', () => {
+      html.classList.toggle('dark');
+      const isDark = html.classList.contains('dark');
+      darkToggle.querySelector('span').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      darkToggle.querySelector('i').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

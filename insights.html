@@ -1,0 +1,1398 @@
+
+<!doctype html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reativ CRM - Insights</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --radius: 0.625rem;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --bg: oklch(1 0 0);
+      --fg: oklch(0.129 0.042 264.695);
+      --surface: oklch(0.968 0.007 247.896);
+      --border: oklch(0.929 0.013 255.508);
+      --accent: oklch(0.208 0.042 265.755);
+      --accent-ring: oklch(0.704 0.04 256.788);
+      --input-bg: oklch(1 0 0);
+      --card-bg: oklch(1 0 0);
+      --muted-text: oklch(0.5 0.02 250);
+      --sidebar-bg: oklch(0.984 0.003 247.858);
+      --green: oklch(0.6 0.2 145);
+      --red: oklch(0.577 0.245 27.325);
+      --yellow: oklch(0.8 0.15 85);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(0.129 0.042 264.695);
+        --fg: oklch(0.984 0.003 247.858);
+        --surface: oklch(0.279 0.041 260.031);
+        --border: oklch(0.485 0.041 260.031);
+        --accent: oklch(0.704 0.04 256.788);
+        --accent-ring: oklch(0.704 0.04 256.788);
+        --input-bg: oklch(0.279 0.041 260.031);
+        --card-bg: oklch(0.279 0.041 260.031);
+        --muted-text: oklch(0.7 0.02 250);
+        --sidebar-bg: oklch(0.15 0.042 264.695);
+      }
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--fg);
+      min-height:100vh;
+      transition: background 0.2s, color 0.2s;
+      display:flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width:68px;
+      min-height:100vh;
+      background:var(--sidebar-bg);
+      border-right:1px solid var(--border);
+      padding:1rem 0.5rem;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      flex-shrink:0;
+    }
+
+    .sidebar-logo {
+      width:36px;
+      height:36px;
+      border-radius:var(--radius);
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.875rem;
+      font-weight:600;
+      margin-bottom:1.5rem;
+    }
+
+    .sidebar-nav { flex:1; width:100%; }
+
+    .sidebar-item {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:0.25rem;
+      padding:0.5rem;
+      border-radius:var(--radius);
+      color:var(--muted-text);
+      text-decoration:none;
+      font-size:0.625rem;
+      margin-bottom:0.25rem;
+      transition: background 0.15s;
+    }
+
+    .sidebar-item:hover { background:var(--surface); color:var(--fg); }
+    .sidebar-item.active { background:var(--accent); color:white; }
+
+    .sidebar-footer {
+      padding-top:1rem;
+      border-top:1px solid var(--border);
+      width:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:0.5rem;
+    }
+
+    .sidebar-avatar {
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.625rem;
+      font-weight:500;
+    }
+
+    /* Main wrapper */
+    .main-wrapper {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    /* Filters Bar */
+    .filters-bar {
+      padding:1rem 2rem;
+      border-bottom:1px solid var(--border);
+      background:var(--bg);
+      display:flex;
+      gap:0.75rem;
+      align-items:center;
+      flex-wrap:wrap;
+      flex-shrink:0;
+    }
+
+    .period-selector {
+      display:flex;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      overflow:hidden;
+    }
+
+    .period-btn {
+      padding:0.375rem 0.75rem;
+      border:none;
+      background:var(--bg);
+      color:var(--muted-text);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      cursor:pointer;
+      transition: all 0.15s;
+    }
+
+    .period-btn.active { background:var(--accent); color:white; }
+    .period-btn:not(.active):hover { background:var(--surface); }
+
+    .toggle-label {
+      font-size:0.75rem;
+      color:var(--muted-text);
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+      cursor:pointer;
+    }
+
+    .checkbox-custom {
+      width:14px;
+      height:14px;
+      border:1.5px solid var(--border);
+      border-radius:3px;
+      flex-shrink:0;
+    }
+
+    .checkbox-custom.checked { background:var(--accent); border-color:var(--accent); }
+
+    .filter-select {
+      padding:0.375rem 0.5rem;
+      border:1px solid var(--border);
+      border-radius:6px;
+      background:var(--input-bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      cursor:pointer;
+    }
+
+    .export-btn {
+      padding:0.375rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+      margin-left:auto;
+      transition: border-color 0.15s;
+    }
+
+    .export-btn:hover { border-color:var(--accent); }
+
+    /* Content */
+    .content {
+      flex:1;
+      padding:2rem;
+      overflow-y:auto;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display:grid;
+      grid-template-columns:repeat(6, 1fr);
+      gap:1rem;
+      margin-bottom:2rem;
+    }
+
+    .kpi-card {
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:1rem;
+      transition: border-color 0.15s;
+    }
+
+    .kpi-card:hover { border-color:var(--accent); }
+
+    .kpi-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:0.5rem;
+    }
+
+    .kpi-label {
+      font-size:0.6875rem;
+      color:var(--muted-text);
+    }
+
+    .kpi-icon {
+      width:24px;
+      height:24px;
+      border-radius:6px;
+      background:var(--surface);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--accent);
+    }
+
+    .kpi-value {
+      font-size:1.25rem;
+      font-weight:600;
+      margin-bottom:0.375rem;
+    }
+
+    .kpi-sparkline {
+      height:24px;
+      display:flex;
+      align-items:flex-end;
+      gap:1px;
+      margin-bottom:0.375rem;
+    }
+
+    .spark-bar {
+      flex:1;
+      background:var(--accent);
+      border-radius:1px;
+      min-height:2px;
+      opacity:0.7;
+    }
+
+    .kpi-change {
+      font-size:0.6875rem;
+      display:flex;
+      align-items:center;
+      gap:0.25rem;
+    }
+
+    .kpi-change.positive { color:var(--green); }
+    .kpi-change.negative { color:var(--red); }
+
+    /* AI Summary */
+    .ai-summary {
+      background:var(--card-bg);
+      border:2px solid transparent;
+      border-radius:var(--radius);
+      padding:1.5rem;
+      margin-bottom:2rem;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .ai-summary::before {
+      content:'';
+      position:absolute;
+      top:0; left:0; right:0;
+      height:2px;
+      background:linear-gradient(90deg, var(--accent), oklch(0.5 0.2 300), var(--accent-ring));
+    }
+
+    .ai-summary-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:1rem;
+    }
+
+    .ai-summary-title {
+      font-size:1rem;
+      font-weight:600;
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+    }
+
+    .ai-summary-title i { color:var(--accent); }
+
+    .summary-actions {
+      display:flex;
+      gap:0.5rem;
+    }
+
+    .summary-btn {
+      padding:0.375rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:6px;
+      background:var(--bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+      transition: border-color 0.15s;
+    }
+
+    .summary-btn:hover { border-color:var(--accent); }
+
+    .summary-btn.primary {
+      background:linear-gradient(135deg, var(--accent), oklch(0.5 0.2 300));
+      color:white;
+      border-color:transparent;
+    }
+
+    .summary-section {
+      margin-bottom:1rem;
+    }
+
+    .summary-section:last-child { margin-bottom:0; }
+
+    .summary-heading {
+      font-size:0.75rem;
+      font-weight:600;
+      color:var(--accent);
+      margin-bottom:0.5rem;
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+    }
+
+    .summary-text {
+      font-size:0.875rem;
+      line-height:1.6;
+      color:var(--fg);
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display:grid;
+      grid-template-columns:repeat(2, 1fr);
+      gap:1.5rem;
+      margin-bottom:2rem;
+    }
+
+    .chart-card {
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:1.25rem;
+    }
+
+    .chart-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:1rem;
+    }
+
+    .chart-title {
+      font-size:0.875rem;
+      font-weight:600;
+    }
+
+    .chart-legend {
+      display:flex;
+      gap:0.75rem;
+      font-size:0.6875rem;
+      color:var(--muted-text);
+    }
+
+    .legend-item {
+      display:flex;
+      align-items:center;
+      gap:0.25rem;
+    }
+
+    .legend-dot {
+      width:8px;
+      height:8px;
+      border-radius:50%;
+    }
+
+    /* Stacked Bar Chart */
+    .stacked-bar-chart {
+      display:flex;
+      flex-direction:column;
+      gap:0.75rem;
+    }
+
+    .bar-row {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+    }
+
+    .bar-label {
+      font-size:0.75rem;
+      color:var(--muted-text);
+      width:60px;
+      flex-shrink:0;
+      text-align:right;
+    }
+
+    .bar-container {
+      flex:1;
+      height:24px;
+      background:var(--surface);
+      border-radius:4px;
+      overflow:hidden;
+      display:flex;
+    }
+
+    .bar-segment {
+      height:100%;
+      transition: width 0.3s;
+    }
+
+    .bar-value {
+      font-size:0.75rem;
+      font-weight:500;
+      width:80px;
+      flex-shrink:0;
+      text-align:right;
+    }
+
+    /* Area Chart */
+    .area-chart {
+      height:180px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .area-chart svg {
+      width:100%;
+      height:100%;
+    }
+
+    /* Funnel */
+    .funnel {
+      display:flex;
+      flex-direction:column;
+      gap:0.5rem;
+    }
+
+    .funnel-step {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+    }
+
+    .funnel-bar {
+      height:36px;
+      border-radius:4px;
+      display:flex;
+      align-items:center;
+      padding:0 0.75rem;
+      font-size:0.75rem;
+      font-weight:500;
+      color:white;
+      transition: width 0.3s;
+    }
+
+    .funnel-drop {
+      font-size:0.6875rem;
+      color:var(--red);
+      width:60px;
+      flex-shrink:0;
+      text-align:center;
+    }
+
+    /* Histogram */
+    .histogram {
+      display:flex;
+      align-items:flex-end;
+      gap:2px;
+      height:140px;
+      padding-top:1rem;
+    }
+
+    .hist-bar {
+      flex:1;
+      background:var(--accent);
+      border-radius:2px 2px 0 0;
+      opacity:0.7;
+      transition: height 0.3s;
+    }
+
+    .hist-label {
+      font-size:0.625rem;
+      color:var(--muted-text);
+      text-align:center;
+      margin-top:0.25rem;
+    }
+
+    /* Horizontal Bar */
+    .hbar-chart {
+      display:flex;
+      flex-direction:column;
+      gap:0.75rem;
+    }
+
+    .hbar-row {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+    }
+
+    .hbar-label {
+      font-size:0.75rem;
+      width:80px;
+      flex-shrink:0;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+
+    .hbar-bar-container {
+      flex:1;
+      height:20px;
+      background:var(--surface);
+      border-radius:4px;
+      overflow:hidden;
+    }
+
+    .hbar-fill {
+      height:100%;
+      background:var(--accent);
+      border-radius:4px;
+      transition: width 0.3s;
+    }
+
+    .hbar-value {
+      font-size:0.75rem;
+      font-weight:500;
+      width:60px;
+      flex-shrink:0;
+      text-align:right;
+    }
+
+    /* Word Cloud */
+    .word-cloud {
+      display:flex;
+      flex-wrap:wrap;
+      gap:0.5rem;
+      align-items:center;
+      justify-content:center;
+      min-height:140px;
+      padding:1rem;
+    }
+
+    .word-item {
+      padding:0.25rem 0.5rem;
+      border-radius:1rem;
+      background:var(--surface);
+      color:var(--fg);
+      font-weight:500;
+    }
+
+    .word-item.lg { font-size:1rem; background:var(--accent); color:white; }
+    .word-item.md { font-size:0.875rem; }
+    .word-item.sm { font-size:0.75rem; opacity:0.7; }
+
+    /* Anomaly Detection */
+    .anomaly-section {
+      margin-bottom:2rem;
+    }
+
+    .section-title {
+      font-size:1rem;
+      font-weight:600;
+      margin-bottom:1rem;
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+    }
+
+    .anomaly-card {
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:1rem 1.25rem;
+      margin-bottom:0.75rem;
+      display:flex;
+      align-items:center;
+      gap:1rem;
+      transition: border-color 0.15s;
+    }
+
+    .anomaly-card:hover { border-color:var(--accent); }
+
+    .anomaly-icon {
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+    }
+
+    .anomaly-icon.warning { background:oklch(0.95 0.05 65); color:var(--yellow); }
+    .anomaly-icon.danger { background:oklch(0.95 0.05 25); color:var(--red); }
+    .anomaly-icon.info { background:oklch(0.95 0.05 145); color:var(--green); }
+
+    .anomaly-content { flex:1; }
+
+    .anomaly-text {
+      font-size:0.875rem;
+      margin-bottom:0.25rem;
+    }
+
+    .anomaly-time {
+      font-size:0.75rem;
+      color:var(--muted-text);
+    }
+
+    .anomaly-action {
+      font-size:0.75rem;
+      color:var(--accent);
+      cursor:pointer;
+      background:none;
+      border:none;
+      font-family:var(--font-body);
+      font-weight:500;
+    }
+
+    .anomaly-action:hover { text-decoration:underline; }
+
+    /* Forecast */
+    .forecast-card {
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:1.5rem;
+    }
+
+    .forecast-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:1.5rem;
+    }
+
+    .forecast-title {
+      font-size:1rem;
+      font-weight:600;
+    }
+
+    .forecast-legend {
+      font-size:0.6875rem;
+      color:var(--muted-text);
+      display:flex;
+      gap:0.75rem;
+    }
+
+    .forecast-chart {
+      height:180px;
+      position:relative;
+      margin-bottom:1.5rem;
+    }
+
+    .forecast-chart svg {
+      width:100%;
+      height:100%;
+    }
+
+    .forecast-list {
+      display:flex;
+      flex-direction:column;
+      gap:0.75rem;
+    }
+
+    .forecast-item {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      padding:0.75rem;
+      background:var(--surface);
+      border-radius:6px;
+    }
+
+    .forecast-rank {
+      font-size:0.75rem;
+      font-weight:600;
+      color:var(--accent);
+      width:20px;
+      flex-shrink:0;
+    }
+
+    .forecast-deal {
+      flex:1;
+    }
+
+    .forecast-deal-name {
+      font-size:0.875rem;
+      font-weight:500;
+      margin-bottom:0.125rem;
+    }
+
+    .forecast-deal-meta {
+      font-size:0.75rem;
+      color:var(--muted-text);
+    }
+
+    .forecast-prob {
+      font-size:0.875rem;
+      font-weight:600;
+      color:var(--green);
+    }
+
+    @media (max-width:1600px) {
+      .kpi-grid {
+        grid-template-columns:repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width:1280px) {
+      .charts-grid {
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width:1024px) {
+      .sidebar { display:none; }
+      .kpi-grid {
+        grid-template-columns:repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width:768px) {
+      .filters-bar { padding:1rem; }
+      .content { padding:1rem; }
+      .kpi-grid {
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">R</div>
+    <nav class="sidebar-nav">
+      <a href="#" class="sidebar-item">
+        <i data-lucide="inbox" style="width:18px; height:18px;"></i>
+        <span>Inbox</span>
+      </a>
+      <a href="#" class="sidebar-item">
+        <i data-lucide="users" style="width:18px; height:18px;"></i>
+        <span>Contatos</span>
+      </a>
+      <a href="#" class="sidebar-item">
+        <i data-lucide="briefcase" style="width:18px; height:18px;"></i>
+        <span>Negócios</span>
+      </a>
+      <a href="#" class="sidebar-item active">
+        <i data-lucide="bar-chart-3" style="width:18px; height:18px;"></i>
+        <span>Insights</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-avatar">MS</div>
+    </div>
+  </aside>
+
+  <!-- Main Wrapper -->
+  <div class="main-wrapper">
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+      <div class="period-selector">
+        <button class="period-btn" onclick="setPeriod(this)">7d</button>
+        <button class="period-btn active" onclick="setPeriod(this)">30d</button>
+        <button class="period-btn" onclick="setPeriod(this)">90d</button>
+        <button class="period-btn" onclick="setPeriod(this)">Custom</button>
+      </div>
+
+      <label class="toggle-label">
+        <div class="checkbox-custom checked"></div>
+        vs período anterior
+      </label>
+
+      <select class="filter-select">
+        <option>Toda a equipe</option>
+        <option>Marina</option>
+        <option>João</option>
+      </select>
+
+      <select class="filter-select">
+        <option>Todos os canais</option>
+        <option>WhatsApp</option>
+        <option>Instagram</option>
+        <option>Email</option>
+      </select>
+
+      <button class="export-btn">
+        <i data-lucide="download" style="width:14px; height:14px;"></i>
+        Exportar
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <!-- KPI Grid -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Conversas atendidas</span>
+            <div class="kpi-icon">
+              <i data-lucide="message-circle" style="width:12px; height:12px;"></i>
+            </div>
+          </div>
+          <div class="kpi-value">1.247</div>
+          <div class="kpi-sparkline">
+            <div class="spark-bar" style="height:40%;"></div>
+            <div class="spark-bar" style="height:55%;"></div>
+            <div class="spark-bar" style="height:45%;"></div>
+            <div class="spark-bar" style="height:70%;"></div>
+            <div class="spark-bar" style="height:60%;"></div>
+            <div class="spark-bar" style="height:85%;"></div>
+            <div class="spark-bar" style="height:75%;"></div>
+          </div>
+          <div class="kpi-change positive">
+            <i data-lucide="trending-up" style="width:12px; height:12px;"></i>
+            +12% vs anterior
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Tempo médio resposta</span>
+            <div class="kpi-icon">
+              <i data-lucide="clock" style="width:12px; height:12px;"></i>
+            </div>
+          </div>
+          <div class="kpi-value">3m 24s</div>
+          <div class="kpi-sparkline">
+            <div class="spark-bar" style="height:80%;"></div>
+            <div class="spark-bar" style="height:70%;"></div>
+            <div class="spark-bar" style="height:60%;"></div>
+            <div class="spark-bar" style="height:65%;"></div>
+            <div class="spark-bar" style="height:55%;"></div>
+            <div class="spark-bar" style="height:50%;"></div>
+            <div class="spark-bar" style="height:45%;"></div>
+          </div>
+          <div class="kpi-change positive">
+            <i data-lucide="trending-down" style="width:12px; height:12px;"></i>
+            -18% vs anterior
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Taxa de conversão</span>
+            <div class="kpi-icon">
+              <i data-lucide="git-branch" style="width:12px; height:12px;"></i>
+            </div>
+          </div>
+          <div class="kpi-value">28%</div>
+          <div class="kpi-sparkline">
+            <div class="spark-bar" style="height:60%;"></div>
+            <div class="spark-bar" style="height:65%;"></div>
+            <div class="spark-bar" style="height:70%;"></div>
+            <div class="spark-bar" style="height:68%;"></div>
+            <div class="spark-bar" style="height:75%;"></div>
+            <div class="spark-bar" style="height:72%;"></div>
+            <div class="spark-bar" style="height:78%;"></div>
+          </div>
+          <div class="kpi-change positive">
+            <i data-lucide="trending-up" style="width:12px; height:12px;"></i>
+            +3% vs anterior
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Receita gerada</span>
+            <div class="kpi-icon">
+              <i data-lucide="dollar-sign" style="width:12px; height:12px;"></i>
+            </div>
+          </div>
+          <div class="kpi-value">R$ 485k</div>
+          <div class="kpi-sparkline">
+            <div class="spark-bar" style="height:50%;"></div>
+            <div class="spark-bar" style="height:55%;"></div>
+            <div class="spark-bar" style="height:65%;"></div>
+            <div class="spark-bar" style="height:70%;"></div>
+            <div class="spark-bar" style="height:85%;"></div>
+            <div class="spark-bar" style="height:90%;"></div>
+            <div class="spark-bar" style="height:95%;"></div>
+          </div>
+          <div class="kpi-change positive">
+            <i data-lucide="trending-up" style="width:12px; height:12px;"></i>
+            +15% vs anterior
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">NPS médio (IA)</span>
+            <div class="kpi-icon">
+              <i data-lucide="smile" style="width:12px; height:12px;"></i>
+            </div>
+          </div>
+          <div class="kpi-value">8.4</div>
+          <div class="kpi-sparkline">
+            <div class="spark-bar" style="height:75%; background:var(--green);"></div>
+            <div class="spark-bar" style="height:80%; background:var(--green);"></div>
+            <div class="spark-bar" style="height:78%; background:var(--green);"></div>
+            <div class="spark-bar" style="height:82%; background:var(--green);"></div>
+            <div class="spark-bar" style="height:85%; background:var(--green);"></div>
+            <div class="spark-bar" style="height:83%; background:var(--green);"></div>
+            <div class="spark-bar" style="height:84%; background:var(--green);"></div>
+          </div>
+          <div class="kpi-change positive">
+            <i data-lucide="trending-up" style="width:12px; height:12px;"></i>
+            +0.3 vs anterior
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Custo de IA</span>
+            <div class="kpi-icon">
+              <i data-lucide="sparkle" style="width:12px; height:12px;"></i>
+            </div>
+          </div>
+          <div class="kpi-value">R$ 1.240</div>
+          <div class="kpi-sparkline">
+            <div class="spark-bar" style="height:60%;"></div>
+            <div class="spark-bar" style="height:65%;"></div>
+            <div class="spark-bar" style="height:70%;"></div>
+            <div class="spark-bar" style="height:75%;"></div>
+            <div class="spark-bar" style="height:80%;"></div>
+            <div class="spark-bar" style="height:85%;"></div>
+            <div class="spark-bar" style="height:90%;"></div>
+          </div>
+          <div class="kpi-change negative">
+            <i data-lucide="trending-up" style="width:12px; height:12px;"></i>
+            +8% vs anterior
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Executive Summary -->
+      <div class="ai-summary">
+        <div class="ai-summary-header">
+          <div class="ai-summary-title">
+            <i data-lucide="sparkle" style="width:18px; height:18px;"></i>
+            Resumo executivo gerado por IA
+          </div>
+          <div class="summary-actions">
+            <button class="summary-btn">
+              <i data-lucide="refresh-cw" style="width:12px; height:12px;"></i>
+              Gerar novo resumo
+            </button>
+            <button class="summary-btn primary">
+              <i data-lucide="share-2" style="width:12px; height:12px;"></i>
+              Compartilhar
+            </button>
+          </div>
+        </div>
+
+        <div class="summary-section">
+          <div class="summary-heading">
+            <i data-lucide="check-circle" style="width:12px; height:12px; color:var(--green);"></i>
+            O que foi bem
+          </div>
+          <div class="summary-text">
+            O tempo médio de resposta melhorou 18% neste período, atingindo 3m24s. A adoção da IA para respostas automáticas no WhatsApp foi o principal fator, com 68% das conversas tendo pelo menos uma interação assistida por IA. A taxa de conversão cresceu para 28%, impulsionada pelo segmento Enterprise.
+          </div>
+        </div>
+
+        <div class="summary-section">
+          <div class="summary-heading">
+            <i data-lucide="alert-triangle" style="width:12px; height:12px; color:var(--yellow);"></i>
+            O que precisa de atenção
+          </div>
+          <div class="summary-text">
+            O custo de IA subiu 8% devido ao aumento no uso de modelos mais avançados. O vendedor João Santos teve uma queda de 20% na taxa de conversão comparado ao mês passado, precisando de suporte adicional. O canal Instagram apresentou estagnação no volume de leads.
+          </div>
+        </div>
+
+        <div class="summary-section">
+          <div class="summary-heading">
+            <i data-lucide="lightbulb" style="width:12px; height:12px; color:var(--accent);"></i>
+            Recomendações
+          </div>
+          <div class="summary-text">
+            Implementar limite de gastos de IA por vendedor para controlar custos. Realizar sessão de treinamento com João Santos focada em fechamento. Criar campanha específica para reativar leads quentes no Instagram que estão há mais de 7 dias sem interação.
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="charts-grid">
+        <!-- Volume por Canal -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Volume de conversas por canal</div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--accent);"></div>
+                WhatsApp
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:oklch(0.5 0.2 350);"></div>
+                Instagram
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--green);"></div>
+                Email
+              </div>
+            </div>
+          </div>
+          <div class="stacked-bar-chart">
+            <div class="bar-row">
+              <div class="bar-label">Sem 1</div>
+              <div class="bar-container">
+                <div class="bar-segment" style="width:60%; background:var(--accent);"></div>
+                <div class="bar-segment" style="width:25%; background:oklch(0.5 0.2 350);"></div>
+                <div class="bar-segment" style="width:15%; background:var(--green);"></div>
+              </div>
+              <div class="bar-value">312</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Sem 2</div>
+              <div class="bar-container">
+                <div class="bar-segment" style="width:55%; background:var(--accent);"></div>
+                <div class="bar-segment" style="width:30%; background:oklch(0.5 0.2 350);"></div>
+                <div class="bar-segment" style="width:15%; background:var(--green);"></div>
+              </div>
+              <div class="bar-value">298</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Sem 3</div>
+              <div class="bar-container">
+                <div class="bar-segment" style="width:65%; background:var(--accent);"></div>
+                <div class="bar-segment" style="width:20%; background:oklch(0.5 0.2 350);"></div>
+                <div class="bar-segment" style="width:15%; background:var(--green);"></div>
+              </div>
+              <div class="bar-value">387</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Sem 4</div>
+              <div class="bar-container">
+                <div class="bar-segment" style="width:62%; background:var(--accent);"></div>
+                <div class="bar-segment" style="width:23%; background:oklch(0.5 0.2 350);"></div>
+                <div class="bar-segment" style="width:15%; background:var(--green);"></div>
+              </div>
+              <div class="bar-value">365</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sentimento ao longo do tempo -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Sentimento ao longo do tempo</div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--green);"></div>
+                Positivo
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--muted-text);"></div>
+                Neutro
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--red);"></div>
+                Negativo
+              </div>
+            </div>
+          </div>
+          <div class="area-chart">
+            <svg viewBox="0 0 400 180" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="gradPositive" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--green)" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="var(--green)" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="gradNeutral" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--muted-text)" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="var(--muted-text)" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="gradNegative" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--red)" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="var(--red)" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 120 Q50 100 100 110 T200 90 T300 100 T400 80" stroke="var(--green)" fill="none" stroke-width="2"/>
+              <path d="M0 120 Q50 100 100 110 T200 90 T300 100 T400 80 L400 180 L0 180 Z" fill="url(#gradPositive)"/>
+              <path d="M0 140 Q50 135 100 140 T200 130 T300 135 T400 125" stroke="var(--muted-text)" fill="none" stroke-width="2"/>
+              <path d="M0 140 Q50 135 100 140 T200 130 T300 135 T400 125 L400 180 L0 180 Z" fill="url(#gradNeutral)"/>
+              <path d="M0 160 Q50 155 100 158 T200 152 T300 155 T400 150" stroke="var(--red)" fill="none" stroke-width="2"/>
+              <path d="M0 160 Q50 155 100 158 T200 152 T300 155 T400 150 L400 180 L0 180 Z" fill="url(#gradNegative)"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Funil de Conversão -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Funil de conversão</div>
+          </div>
+          <div class="funnel">
+            <div class="funnel-step">
+              <div class="funnel-bar" style="width:100%; background:var(--accent);">Leads (1.247)</div>
+              <div class="funnel-drop"></div>
+            </div>
+            <div class="funnel-step">
+              <div class="funnel-bar" style="width:75%; background:var(--green);">Qualificados (935)</div>
+              <div class="funnel-drop">-25%</div>
+            </div>
+            <div class="funnel-step">
+              <div class="funnel-bar" style="width:55%; background:oklch(0.5 0.2 300);">Propostas (686)</div>
+              <div class="funnel-drop">-27%</div>
+            </div>
+            <div class="funnel-step">
+              <div class="funnel-bar" style="width:35%; background:var(--yellow);">Negociação (436)</div>
+              <div class="funnel-drop">-36%</div>
+            </div>
+            <div class="funnel-step">
+              <div class="funnel-bar" style="width:28%; background:var(--red);">Fechados (349)</div>
+              <div class="funnel-drop">-20%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lead Score Distribution -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Distribuição de Lead Score</div>
+          </div>
+          <div class="histogram">
+            <div style="display:flex; flex-direction:column; align-items:center; flex:1;">
+              <div class="hist-bar" style="height:40%;"></div>
+              <div class="hist-label">0-20</div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; flex:1;">
+              <div class="hist-bar" style="height:60%;"></div>
+              <div class="hist-label">20-40</div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; flex:1;">
+              <div class="hist-bar" style="height:85%;"></div>
+              <div class="hist-label">40-60</div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; flex:1;">
+              <div class="hist-bar" style="height:95%; background:var(--accent-ring);"></div>
+              <div class="hist-label">60-80</div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; flex:1;">
+              <div class="hist-bar" style="height:70%; background:var(--green);"></div>
+              <div class="hist-label">80-100</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance por Vendedor -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Performance por vendedor</div>
+          </div>
+          <div class="hbar-chart">
+            <div class="hbar-row">
+              <div class="hbar-label">Marina</div>
+              <div class="hbar-bar-container">
+                <div class="hbar-fill" style="width:92%;"></div>
+              </div>
+              <div class="hbar-value">92%</div>
+            </div>
+            <div class="hbar-row">
+              <div class="hbar-label">João</div>
+              <div class="hbar-bar-container">
+                <div class="hbar-fill" style="width:72%; background:var(--yellow);"></div>
+              </div>
+              <div class="hbar-value">72%</div>
+            </div>
+            <div class="hbar-row">
+              <div class="hbar-label">Ana</div>
+              <div class="hbar-bar-container">
+                <div class="hbar-fill" style="width:88%;"></div>
+              </div>
+              <div class="hbar-value">88%</div>
+            </div>
+            <div class="hbar-row">
+              <div class="hbar-label">Pedro</div>
+              <div class="hbar-bar-container">
+                <div class="hbar-fill" style="width:65%; background:var(--red);"></div>
+              </div>
+              <div class="hbar-value">65%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tópicos Mais Conversados -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Tópicos mais conversados</div>
+          </div>
+          <div class="word-cloud">
+            <span class="word-item lg">Preço</span>
+            <span class="word-item md">Plano</span>
+            <span class="word-item lg">WhatsApp</span>
+            <span class="word-item sm">Demo</span>
+            <span class="word-item md">Desconto</span>
+            <span class="word-item sm">Integração</span>
+            <span class="word-item lg">CRM</span>
+            <span class="word-item md">Suporte</span>
+            <span class="word-item sm">API</span>
+            <span class="word-item sm">Migração</span>
+            <span class="word-item md">Onboarding</span>
+            <span class="word-item sm">Relatório</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Anomaly Detection -->
+      <div class="anomaly-section">
+        <div class="section-title">
+          <i data-lucide="sparkle" style="width:18px; height:18px; color:var(--accent);"></i>
+          ✨ Detecção de anomalias (IA)
+        </div>
+
+        <div class="anomaly-card">
+          <div class="anomaly-icon warning">
+            <i data-lucide="alert-triangle" style="width:16px; height:16px;"></i>
+          </div>
+          <div class="anomaly-content">
+            <div class="anomaly-text">
+              ⚠️ Tempo de resposta no WhatsApp aumentou 35% essa semana
+            </div>
+            <div class="anomaly-time">Detectado há 2 horas</div>
+          </div>
+          <button class="anomaly-action">Investigar →</button>
+        </div>
+
+        <div class="anomaly-card">
+          <div class="anomaly-icon danger">
+            <i data-lucide="trending-down" style="width:16px; height:16px;"></i>
+          </div>
+          <div class="anomaly-content">
+            <div class="anomaly-text">
+              📉 Taxa de conversão do João caiu 20% comparado ao mês passado
+            </div>
+            <div class="anomaly-time">Detectado há 4 horas</div>
+          </div>
+          <button class="anomaly-action">Investigar →</button>
+        </div>
+
+        <div class="anomaly-card">
+          <div class="anomaly-icon info">
+            <i data-lucide="flame" style="width:16px; height:16px;"></i>
+          </div>
+          <div class="anomaly-content">
+            <div class="anomaly-text">
+              🔥 Pico de leads quentes na terça (3x média)
+            </div>
+            <div class="anomaly-time">Detectado há 1 dia</div>
+          </div>
+          <button class="anomaly-action">Investigar →</button>
+        </div>
+      </div>
+
+      <!-- Forecast -->
+      <div class="forecast-card">
+        <div class="forecast-header">
+          <div class="forecast-title">Previsão de fechamento (IA)</div>
+          <div class="forecast-legend">
+            <div class="legend-item">
+              <div class="legend-dot" style="background:var(--accent);"></div>
+              Previsto
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:oklch(0.5 0.2 300 / 0.3); border:1px dashed var(--accent);"></div>
+              Intervalo de confiança
+            </div>
+          </div>
+        </div>
+
+        <div class="forecast-chart">
+          <svg viewBox="0 0 600 180" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="gradForecast" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.2"/>
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <!-- Confidence interval -->
+            <path d="M0 100 L100 95 L200 85 L300 70 L400 55 L500 40 L600 30 L600 50 L500 65 L400 75 L300 90 L200 105 L100 115 L0 110 Z" fill="oklch(0.5 0.2 300 / 0.1)" stroke="oklch(0.5 0.2 300 / 0.3)" stroke-width="1" stroke-dasharray="4"/>
+            <!-- Predicted line -->
+            <path d="M0 105 L100 98 L200 90 L300 75 L400 60 L500 45 L600 35" stroke="var(--accent)" fill="none" stroke-width="2"/>
+            <!-- Historical line -->
+            <path d="M-100 130 L0 105" stroke="var(--muted-text)" fill="none" stroke-width="2" stroke-dasharray="4"/>
+            <!-- Dots -->
+            <circle cx="0" cy="105" r="3" fill="var(--accent)"/>
+            <circle cx="100" cy="98" r="3" fill="var(--accent)"/>
+            <circle cx="200" cy="90" r="3" fill="var(--accent)"/>
+            <circle cx="300" cy="75" r="3" fill="var(--accent)"/>
+            <circle cx="400" cy="60" r="3" fill="var(--accent)"/>
+            <circle cx="500" cy="45" r="3" fill="var(--accent)"/>
+            <circle cx="600" cy="35" r="3" fill="var(--accent)"/>
+            <!-- Labels -->
+            <text x="0" y="175" font-size="10" fill="var(--muted-text)" text-anchor="middle">Hoje</text>
+            <text x="100" y="175" font-size="10" fill="var(--muted-text)" text-anchor="middle">10d</text>
+            <text x="200" y="175" font-size="10" fill="var(--muted-text)" text-anchor="middle">20d</text>
+            <text x="300" y="175" font-size="10" fill="var(--muted-text)" text-anchor="middle">30d</text>
+            <text x="400" y="175" font-size="10" fill="var(--muted-text)" text-anchor="middle">60d</text>
+            <text x="500" y="175" font-size="10" fill="var(--muted-text)" text-anchor="middle">90d</text>
+          </svg>
+        </div>
+
+        <div style="font-size:0.875rem; font-weight:600; margin-bottom:0.75rem;">
+          Negócios com maior probabilidade
+        </div>
+        <div class="forecast-list">
+          <div class="forecast-item">
+            <div class="forecast-rank">1</div>
+            <div class="forecast-deal">
+              <div class="forecast-deal-name">Acme Corp - Enterprise</div>
+              <div class="forecast-deal-meta">R$ 14.200 • Marina</div>
+            </div>
+            <div class="forecast-prob">87%</div>
+          </div>
+          <div class="forecast-item">
+            <div class="forecast-rank">2</div>
+            <div class="forecast-deal">
+              <div class="forecast-deal-name">GrowB2B - Plano Annual</div>
+              <div class="forecast-deal-meta">R$ 16.800 • João</div>
+            </div>
+            <div class="forecast-prob">72%</div>
+          </div>
+          <div class="forecast-item">
+            <div class="forecast-rank">3</div>
+            <div class="forecast-deal">
+              <div class="forecast-deal-name">Inova Ltda - Expansão</div>
+              <div class="forecast-deal-meta">R$ 12.000 • Marina</div>
+            </div>
+            <div class="forecast-prob">65%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    function setPeriod(btn) {
+      document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>

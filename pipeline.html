@@ -1,0 +1,1795 @@
+<!doctype html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reativ CRM - Pipeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --radius: 0.625rem;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --bg: oklch(1 0 0);
+      --fg: oklch(0.129 0.042 264.695);
+      --surface: oklch(0.968 0.007 247.896);
+      --border: oklch(0.929 0.013 255.508);
+      --accent: oklch(0.208 0.042 265.755);
+      --accent-ring: oklch(0.704 0.04 256.788);
+      --input-bg: oklch(1 0 0);
+      --card-bg: oklch(1 0 0);
+      --muted-text: oklch(0.5 0.02 250);
+      --sidebar-bg: oklch(0.984 0.003 247.858);
+      --green: oklch(0.6 0.2 145);
+      --red: oklch(0.577 0.245 27.325);
+      --yellow: oklch(0.8 0.15 85);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(0.129 0.042 264.695);
+        --fg: oklch(0.984 0.003 247.858);
+        --surface: oklch(0.279 0.041 260.031);
+        --border: oklch(0.485 0.041 260.031);
+        --accent: oklch(0.704 0.04 256.788);
+        --accent-ring: oklch(0.704 0.04 256.788);
+        --input-bg: oklch(0.279 0.041 260.031);
+        --card-bg: oklch(0.279 0.041 260.031);
+        --muted-text: oklch(0.7 0.02 250);
+        --sidebar-bg: oklch(0.15 0.042 264.695);
+      }
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--fg);
+      height:100vh;
+      overflow:hidden;
+      transition: background 0.2s, color 0.2s;
+      display:flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width:240px;
+      min-height:100vh;
+      background:var(--sidebar-bg);
+      border-right:1px solid var(--border);
+      padding:1.5rem 1rem;
+      display:flex;
+      flex-direction:column;
+      transition: width 0.2s;
+      flex-shrink:0;
+    }
+
+    .sidebar.collapsed { width:68px; }
+
+    .sidebar-logo {
+      font-weight:600;
+      font-size:1.125rem;
+      color:var(--accent);
+      margin-bottom:2rem;
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+      padding:0 0.5rem;
+      white-space:nowrap;
+      overflow:hidden;
+    }
+
+    .sidebar.collapsed .sidebar-logo span { display:none; }
+
+    .sidebar-nav { flex:1; }
+
+    .nav-item {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      padding:0.625rem 0.75rem;
+      border-radius:var(--radius);
+      color:var(--fg);
+      text-decoration:none;
+      font-size:0.875rem;
+      margin-bottom:0.25rem;
+      transition: background 0.15s;
+      white-space:nowrap;
+    }
+
+    .nav-item:hover { background:var(--surface); }
+    .nav-item.active { background:var(--accent); color:white; }
+
+    .nav-item i { flex-shrink:0; }
+
+    .sidebar.collapsed .nav-item span { display:none; }
+
+    .sidebar-footer {
+      padding-top:1rem;
+      border-top:1px solid var(--border);
+      margin-top:auto;
+    }
+
+    .collapse-btn {
+      background:none;
+      border:none;
+      cursor:pointer;
+      color:var(--muted-text);
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      padding:0.625rem 0.75rem;
+      font-size:0.875rem;
+      width:100%;
+      border-radius:var(--radius);
+    }
+
+    .collapse-btn:hover { background:var(--surface); }
+    .sidebar.collapsed .collapse-btn span { display:none; }
+
+    /* Main wrapper */
+    .main-wrapper {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    /* Pipeline top bar */
+    .pipeline-topbar {
+      padding:1.25rem 2rem;
+      border-bottom:1px solid var(--border);
+      background:var(--bg);
+      display:flex;
+      flex-wrap:wrap;
+      gap:1rem;
+      align-items:center;
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+
+    .pipeline-selector {
+      padding:0.5rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--input-bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.875rem;
+      min-width:200px;
+    }
+
+    .filter-group {
+      display:flex;
+      gap:0.5rem;
+      flex-wrap:wrap;
+    }
+
+    .filter-select {
+      padding:0.5rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--input-bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+    }
+
+    .view-toggle {
+      display:flex;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      overflow:hidden;
+      margin-left:auto;
+    }
+
+    .view-btn {
+      padding:0.5rem 0.75rem;
+      border:none;
+      background:var(--bg);
+      color:var(--muted-text);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      cursor:pointer;
+      transition: all 0.15s;
+    }
+
+    .view-btn.active { background:var(--accent); color:white; }
+    .view-btn:not(.active):hover { background:var(--surface); }
+
+    .btn-primary {
+      padding:0.5rem 1rem;
+      background:var(--accent);
+      color:white;
+      border:none;
+      border-radius:var(--radius);
+      font-family:var(--font-body);
+      font-size:0.875rem;
+      font-weight:500;
+      cursor:pointer;
+      transition: opacity 0.2s;
+      white-space:nowrap;
+    }
+
+    .btn-primary:hover { opacity:0.9; }
+
+    .search-group {
+      display:flex;
+      gap:0.5rem;
+      align-items:center;
+      width:100%;
+    }
+
+    .search-bar {
+      flex:1;
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+      padding:0.5rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--input-bg);
+      min-width:200px;
+    }
+
+    .search-bar input {
+      flex:1;
+      border:none;
+      background:transparent;
+      color:var(--fg);
+      font-size:0.75rem;
+      font-family:var(--font-body);
+      outline:none;
+    }
+
+    .ai-filter-btn {
+      padding:0.5rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+      transition: all 0.15s;
+      white-space:nowrap;
+    }
+
+    .ai-filter-btn.active {
+      background:linear-gradient(90deg, var(--accent), oklch(0.5 0.2 300));
+      color:white;
+      border-color:transparent;
+    }
+
+    .ai-filter-btn:not(.active):hover { border-color:var(--accent); }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display:flex;
+      gap:1.5rem;
+      padding:1.25rem 2rem;
+      border-bottom:1px solid var(--border);
+      background:var(--bg);
+      flex-wrap:wrap;
+    }
+
+    .kpi-item {
+      display:flex;
+      flex-direction:column;
+      gap:0.25rem;
+    }
+
+    .kpi-label {
+      font-size:0.6875rem;
+      color:var(--muted-text);
+      text-transform:uppercase;
+      letter-spacing:0.05em;
+    }
+
+    .kpi-value {
+      font-size:1.125rem;
+      font-weight:600;
+    }
+
+    .kpi-change {
+      font-size:0.6875rem;
+      display:flex;
+      align-items:center;
+      gap:0.25rem;
+    }
+
+    .kpi-change.positive { color:var(--green); }
+    .kpi-change.negative { color:var(--red); }
+
+    /* Kanban Board */
+    .kanban-container {
+      flex:1;
+      padding:1.5rem 2rem;
+      overflow-x:auto;
+    }
+
+    .kanban-board {
+      display:flex;
+      gap:1rem;
+      min-height:calc(100vh - 280px);
+    }
+
+    .kanban-column {
+      width:280px;
+      flex-shrink:0;
+      background:var(--surface);
+      border-radius:var(--radius);
+      display:flex;
+      flex-direction:column;
+      transition: border-color 0.2s;
+    }
+
+    .kanban-column.drag-over {
+      border:2px dashed var(--accent);
+    }
+
+    .column-header {
+      padding:1rem;
+      border-top:3px solid var(--accent);
+      border-bottom:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .column-name {
+      font-size:0.875rem;
+      font-weight:600;
+    }
+
+    .column-meta {
+      text-align:right;
+    }
+
+    .column-count {
+      font-size:0.6875rem;
+      color:var(--muted-text);
+    }
+
+    .column-value {
+      font-size:0.875rem;
+      font-weight:600;
+    }
+
+    .column-body {
+      flex:1;
+      padding:0.75rem;
+      overflow-y:auto;
+      display:flex;
+      flex-direction:column;
+      gap:0.75rem;
+    }
+
+    .column-empty {
+      display:none;
+      padding:2rem 1rem;
+      text-align:center;
+      border:2px dashed var(--border);
+      border-radius:var(--radius);
+      font-size:0.75rem;
+      color:var(--muted-text);
+      margin:0.75rem;
+    }
+
+    .column-body:empty + .column-empty { display:block; }
+
+    /* Deal Card */
+    .deal-card {
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:0.75rem;
+      cursor:grab;
+      transition: all 0.15s;
+      position:relative;
+    }
+
+    .deal-card:hover {
+      border-color:var(--accent);
+      box-shadow:0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .deal-card.dragging {
+      opacity:0.5;
+      cursor:grabbing;
+    }
+
+    .deal-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      margin-bottom:0.5rem;
+    }
+
+    .deal-name {
+      font-size:0.875rem;
+      font-weight:600;
+      line-height:1.3;
+    }
+
+    .drag-handle {
+      opacity:0;
+      color:var(--muted-text);
+      cursor:grab;
+      transition: opacity 0.15s;
+      flex-shrink:0;
+    }
+
+    .deal-card:hover .drag-handle { opacity:1; }
+
+    .deal-company {
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+      margin-bottom:0.5rem;
+    }
+
+    .company-avatar {
+      width:20px;
+      height:20px;
+      border-radius:4px;
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.5rem;
+      font-weight:500;
+    }
+
+    .company-name {
+      font-size:0.75rem;
+      color:var(--muted-text);
+    }
+
+    .deal-value {
+      font-size:1rem;
+      font-weight:600;
+      margin-bottom:0.5rem;
+    }
+
+    .probability-bar {
+      height:4px;
+      background:var(--surface);
+      border-radius:2px;
+      margin-bottom:0.75rem;
+      overflow:hidden;
+    }
+
+    .probability-fill {
+      height:100%;
+      background:var(--accent);
+      border-radius:2px;
+      transition: width 0.3s;
+    }
+
+    .deal-tags {
+      display:flex;
+      gap:0.25rem;
+      margin-bottom:0.75rem;
+      flex-wrap:wrap;
+    }
+
+    .deal-tag {
+      font-size:0.625rem;
+      padding:0.125rem 0.375rem;
+      border-radius:0.5rem;
+      background:var(--surface);
+      color:var(--fg);
+    }
+
+    .deal-ai-signals {
+      display:flex;
+      gap:0.375rem;
+      margin-bottom:0.5rem;
+      font-size:0.75rem;
+    }
+
+    .deal-meta {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .deal-last-activity {
+      font-size:0.6875rem;
+      color:var(--muted-text);
+    }
+
+    .deal-owner {
+      width:24px;
+      height:24px;
+      border-radius:50%;
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.5rem;
+      font-weight:500;
+    }
+
+    /* List View */
+    .list-container {
+      flex:1;
+      padding:1.5rem 2rem;
+      overflow:auto;
+      display:none;
+    }
+
+    .list-view { display:block; }
+
+    .deals-table {
+      width:100%;
+      border-collapse:collapse;
+      font-size:0.875rem;
+    }
+
+    .deals-table thead th {
+      padding:0.75rem 1rem;
+      text-align:left;
+      font-size:0.6875rem;
+      font-weight:600;
+      text-transform:uppercase;
+      letter-spacing:0.05em;
+      color:var(--muted-text);
+      border-bottom:2px solid var(--border);
+      cursor:pointer;
+      white-space:nowrap;
+      user-select:none;
+    }
+
+    .deals-table thead th:hover { color:var(--fg); }
+    .deals-table thead th.sorted { color:var(--accent); }
+
+    .deals-table thead th i {
+      width:12px;
+      height:12px;
+      margin-left:0.25rem;
+      vertical-align:middle;
+    }
+
+    .deals-table tbody tr {
+      border-bottom:1px solid var(--border);
+      transition: background 0.15s;
+      cursor:pointer;
+    }
+
+    .deals-table tbody tr:hover { background:var(--surface); }
+    .deals-table tbody tr.selected { background:var(--surface); }
+
+    .deals-table tbody td {
+      padding:0.875rem 1rem;
+      vertical-align:middle;
+    }
+
+    .deal-cell {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+    }
+
+    .deal-cell-name {
+      font-weight:500;
+    }
+
+    .deal-cell-company {
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+    }
+
+    .stage-badge {
+      display:inline-block;
+      padding:0.25rem 0.5rem;
+      border-radius:1rem;
+      font-size:0.6875rem;
+      font-weight:500;
+      white-space:nowrap;
+    }
+
+    .stage-badge.lead { background:oklch(0.95 0.05 265); color:var(--accent); }
+    .stage-badge.qualificado { background:oklch(0.95 0.05 145); color:oklch(0.5 0.2 145); }
+    .stage-badge.proposta { background:oklch(0.95 0.05 300); color:oklch(0.5 0.2 300); }
+    .stage-badge.negociacao { background:oklch(0.95 0.05 50); color:oklch(0.5 0.2 50); }
+    .stage-badge.fechado { background:oklch(0.95 0.05 145); color:var(--green); }
+
+    .probability-cell {
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+    }
+
+    .probability-mini-bar {
+      width:60px;
+      height:4px;
+      background:var(--surface);
+      border-radius:2px;
+      overflow:hidden;
+    }
+
+    .probability-mini-fill {
+      height:100%;
+      background:var(--accent);
+      border-radius:2px;
+    }
+
+    .tags-cell {
+      display:flex;
+      gap:0.25rem;
+      flex-wrap:wrap;
+    }
+
+    .tags-cell .deal-tag {
+      font-size:0.625rem;
+      padding:0.125rem 0.375rem;
+      border-radius:0.5rem;
+      background:var(--surface);
+      color:var(--fg);
+    }
+
+    .ai-signals-cell {
+      display:flex;
+      gap:0.375rem;
+      font-size:0.75rem;
+    }
+
+    .owner-cell {
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+    }
+
+    .owner-avatar {
+      width:24px;
+      height:24px;
+      border-radius:50%;
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.5rem;
+      font-weight:500;
+    }
+
+    .last-activity-cell {
+      font-size:0.75rem;
+      color:var(--muted-text);
+      white-space:nowrap;
+    }
+
+    .value-cell {
+      font-weight:600;
+      white-space:nowrap;
+    }
+
+    /* Right Panel */
+    .right-panel {
+      position:fixed;
+      top:0;
+      right:0;
+      width:400px;
+      height:100vh;
+      background:var(--bg);
+      border-left:1px solid var(--border);
+      transform:translateX(100%);
+      transition: transform 0.3s;
+      z-index:20;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+
+    .right-panel.open { transform:translateX(0); }
+
+    .panel-header {
+      padding:1.25rem;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .panel-title {
+      font-size:1.125rem;
+      font-weight:600;
+    }
+
+    .panel-close {
+      background:none;
+      border:none;
+      cursor:pointer;
+      color:var(--muted-text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:32px;
+      height:32px;
+      border-radius:var(--radius);
+    }
+
+    .panel-close:hover { background:var(--surface); }
+
+    .panel-tabs {
+      display:flex;
+      border-bottom:1px solid var(--border);
+      padding:0 1.25rem;
+    }
+
+    .panel-tab {
+      padding:0.75rem 0.5rem;
+      border:none;
+      background:transparent;
+      color:var(--muted-text);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      cursor:pointer;
+      border-bottom:2px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .panel-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+    .panel-tab:not(.active):hover { color:var(--fg); }
+
+    .panel-content {
+      flex:1;
+      padding:1.25rem;
+      overflow-y:auto;
+    }
+
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+
+    /* IA Insights Tab */
+    .win-probability {
+      text-align:center;
+      margin-bottom:1.5rem;
+    }
+
+    .win-value {
+      font-size:2rem;
+      font-weight:600;
+      color:var(--accent);
+      line-height:1;
+    }
+
+    .win-label {
+      font-size:0.75rem;
+      color:var(--muted-text);
+      margin-top:0.25rem;
+    }
+
+    .ia-section {
+      margin-bottom:1.25rem;
+    }
+
+    .ia-section-title {
+      font-size:0.75rem;
+      font-weight:600;
+      text-transform:uppercase;
+      letter-spacing:0.05em;
+      color:var(--muted-text);
+      margin-bottom:0.75rem;
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+    }
+
+    .ia-list {
+      list-style:none;
+      font-size:0.75rem;
+      color:var(--fg);
+      line-height:1.6;
+    }
+
+    .ia-list li {
+      padding:0.375rem 0;
+      padding-left:1rem;
+      position:relative;
+    }
+
+    .ia-list li::before {
+      content:'•';
+      color:var(--accent);
+      position:absolute;
+      left:0;
+    }
+
+    .similar-deal {
+      padding:0.75rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      margin-bottom:0.5rem;
+    }
+
+    .similar-deal-name {
+      font-size:0.75rem;
+      font-weight:500;
+      margin-bottom:0.25rem;
+    }
+
+    .similar-deal-meta {
+      font-size:0.6875rem;
+      color:var(--muted-text);
+      display:flex;
+      gap:1rem;
+    }
+
+    @media (max-width:1280px) {
+      .right-panel { width:360px; }
+      .deals-table { font-size:0.75rem; }
+      .deals-table thead th { padding:0.5rem 0.75rem; }
+      .deals-table tbody td { padding:0.625rem 0.75rem; }
+    }
+
+    @media (max-width:1024px) {
+      .sidebar { display:none; }
+      .right-panel { width:100%; }
+      .deals-table { min-width:900px; }
+    }
+
+    @media (max-width:768px) {
+      .pipeline-topbar { padding:1rem; }
+      .kanban-container { padding:1rem; }
+      .list-container { padding:1rem; }
+      .kpi-strip { padding:1rem; gap:1rem; }
+      .deals-table { font-size:0.6875rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <i data-lucide="zap" style="width:20px; height:20px;"></i>
+      <span>Reativ CRM</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item">
+        <i data-lucide="inbox" style="width:18px; height:18px;"></i>
+        <span>Inbox</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i data-lucide="users" style="width:18px; height:18px;"></i>
+        <span>Contatos</span>
+      </a>
+      <a href="#" class="nav-item active">
+        <i data-lucide="briefcase" style="width:18px; height:18px;"></i>
+        <span>Negócios</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i data-lucide="zap" style="width:18px; height:18px;"></i>
+        <span>Automações</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i data-lucide="book-open" style="width:18px; height:18px;"></i>
+        <span>Base de Conhecimento</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i data-lucide="bar-chart-3" style="width:18px; height:18px;"></i>
+        <span>Insights</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i data-lucide="settings" style="width:18px; height:18px;"></i>
+        <span>Configurações</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="collapse-btn" id="collapseBtn">
+        <i data-lucide="panel-left" style="width:18px; height:18px;"></i>
+        <span>Recolher</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Wrapper -->
+  <div class="main-wrapper">
+    <!-- Pipeline Top Bar -->
+    <header class="pipeline-topbar">
+      <select class="pipeline-selector">
+        <option>Pipeline Vendas B2B</option>
+        <option>Pipeline Vendas B2C</option>
+        <option>Pipeline Parceiros</option>
+      </select>
+
+      <div class="filter-group">
+        <select class="filter-select">
+          <option>Todos os owners</option>
+          <option>Marina</option>
+          <option>João</option>
+        </select>
+        <select class="filter-select">
+          <option>Este mês</option>
+          <option>Mês passado</option>
+          <option>Este trimestre</option>
+        </select>
+        <select class="filter-select">
+          <option>Qualquer valor</option>
+          <option>Até R$ 10k</option>
+          <option>R$ 10k - R$ 50k</option>
+          <option>Acima de R$ 50k</option>
+        </select>
+        <select class="filter-select">
+          <option>Todas as tags</option>
+          <option>Enterprise</option>
+          <option>Quente</option>
+        </select>
+      </div>
+
+      <div class="view-toggle">
+        <button class="view-btn active" data-view="kanban">Kanban</button>
+        <button class="view-btn" data-view="lista">Lista</button>
+        <button class="view-btn" data-view="forecast">Forecast</button>
+      </div>
+
+      <button class="btn-primary">
+        <i data-lucide="plus" style="width:14px; height:14px;"></i>
+        Novo negócio
+      </button>
+
+      <div class="search-group">
+        <div class="search-bar">
+          <i data-lucide="search" style="width:14px; height:14px; color:var(--muted-text);"></i>
+          <input type="text" placeholder="Buscar negócios...">
+        </div>
+        <button class="ai-filter-btn" id="aiFilterBtn">
+          <i data-lucide="sparkle" style="width:12px; height:12px;"></i>
+          ✨ Apenas leads quentes
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="kpi-strip">
+      <div class="kpi-item">
+        <div class="kpi-label">Total no pipeline</div>
+        <div class="kpi-value">R$ 320.500</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">Ganhos no mês</div>
+        <div class="kpi-value">R$ 85.000</div>
+        <div class="kpi-change positive">
+          <i data-lucide="trending-up" style="width:12px; height:12px;"></i>
+          +15%
+        </div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">Perdidos</div>
+        <div class="kpi-value">R$ 22.000</div>
+        <div class="kpi-change negative">
+          <i data-lucide="trending-down" style="width:12px; height:12px;"></i>
+          -3%
+        </div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-label">Taxa de conversão</div>
+        <div class="kpi-value">28%</div>
+      </div>
+    </section>
+
+    <!-- Kanban Board -->
+    <div class="kanban-container" id="kanbanContainer">
+      <div class="kanban-board" id="kanbanBoard">
+        <!-- Column 1: Lead -->
+        <div class="kanban-column" data-stage="lead">
+          <div class="column-header" style="border-top-color:var(--accent);">
+            <div class="column-name">Lead</div>
+            <div class="column-meta">
+              <div class="column-count">2 negócios</div>
+              <div class="column-value">R$ 22.700</div>
+            </div>
+          </div>
+          <div class="column-body">
+            <div class="deal-card" draggable="true" data-hot="true">
+              <div class="deal-header">
+                <div class="deal-name">Acme Corp - Enterprise</div>
+                <i data-lucide="grip-vertical" class="drag-handle" style="width:14px; height:14px;"></i>
+              </div>
+              <div class="deal-company">
+                <div class="company-avatar">A</div>
+                <div class="company-name">Acme Corp</div>
+              </div>
+              <div class="deal-value">R$ 14.200</div>
+              <div class="probability-bar">
+                <div class="probability-fill" style="width:20%;"></div>
+              </div>
+              <div class="deal-tags">
+                <span class="deal-tag">Enterprise</span>
+                <span class="deal-tag">Quente</span>
+              </div>
+              <div class="deal-ai-signals">
+                <span>🔥</span>
+                <span>✨</span>
+              </div>
+              <div class="deal-meta">
+                <div class="deal-last-activity">2h atrás</div>
+                <div class="deal-owner">MS</div>
+              </div>
+            </div>
+
+            <div class="deal-card" draggable="true">
+              <div class="deal-header">
+                <div class="deal-name">TechStart - Plano Business</div>
+                <i data-lucide="grip-vertical" class="drag-handle" style="width:14px; height:14px;"></i>
+              </div>
+              <div class="deal-company">
+                <div class="company-avatar" style="background:oklch(0.5 0.2 350);">T</div>
+                <div class="company-name">TechStart</div>
+              </div>
+              <div class="deal-value">R$ 8.500</div>
+              <div class="probability-bar">
+                <div class="probability-fill" style="width:15%;"></div>
+              </div>
+              <div class="deal-tags">
+                <span class="deal-tag">SMB</span>
+              </div>
+              <div class="deal-meta">
+                <div class="deal-last-activity">1d atrás</div>
+                <div class="deal-owner">JS</div>
+              </div>
+            </div>
+          </div>
+          <div class="column-empty">Arraste negócios aqui</div>
+        </div>
+
+        <!-- Column 2: Qualificado -->
+        <div class="kanban-column" data-stage="qualificado">
+          <div class="column-header" style="border-top-color:var(--green);">
+            <div class="column-name">Qualificado</div>
+            <div class="column-meta">
+              <div class="column-count">1 negócio</div>
+              <div class="column-value">R$ 12.000</div>
+            </div>
+          </div>
+          <div class="column-body">
+            <div class="deal-card" draggable="true" data-hot="true">
+              <div class="deal-header">
+                <div class="deal-name">Inova Ltda - Expansão</div>
+                <i data-lucide="grip-vertical" class="drag-handle" style="width:14px; height:14px;"></i>
+              </div>
+              <div class="deal-company">
+                <div class="company-avatar" style="background:oklch(0.5 0.15 200);">I</div>
+                <div class="company-name">Inova Ltda</div>
+              </div>
+              <div class="deal-value">R$ 12.000</div>
+              <div class="probability-bar">
+                <div class="probability-fill" style="width:40%;"></div>
+              </div>
+              <div class="deal-tags">
+                <span class="deal-tag">Recorrente</span>
+                <span class="deal-tag">Quente</span>
+              </div>
+              <div class="deal-ai-signals">
+                <span>🔥</span>
+                <span>⚠️</span>
+              </div>
+              <div class="deal-meta">
+                <div class="deal-last-activity">3h atrás</div>
+                <div class="deal-owner">MS</div>
+              </div>
+            </div>
+          </div>
+          <div class="column-empty">Arraste negócios aqui</div>
+        </div>
+
+        <!-- Column 3: Proposta -->
+        <div class="kanban-column" data-stage="proposta">
+          <div class="column-header" style="border-top-color:oklch(0.5 0.2 300);">
+            <div class="column-name">Proposta</div>
+            <div class="column-meta">
+              <div class="column-count">1 negócio</div>
+              <div class="column-value">R$ 16.800</div>
+            </div>
+          </div>
+          <div class="column-body">
+            <div class="deal-card" draggable="true">
+              <div class="deal-header">
+                <div class="deal-name">GrowB2B - Plano Annual</div>
+                <i data-lucide="grip-vertical" class="drag-handle" style="width:14px; height:14px;"></i>
+              </div>
+              <div class="deal-company">
+                <div class="company-avatar" style="background:oklch(0.5 0.2 145);">G</div>
+                <div class="company-name">GrowB2B</div>
+              </div>
+              <div class="deal-value">R$ 16.800</div>
+              <div class="probability-bar">
+                <div class="probability-fill" style="width:65%;"></div>
+              </div>
+              <div class="deal-tags">
+                <span class="deal-tag">Enterprise</span>
+              </div>
+              <div class="deal-ai-signals">
+                <span>✨</span>
+              </div>
+              <div class="deal-meta">
+                <div class="deal-last-activity">5h atrás</div>
+                <div class="deal-owner">JS</div>
+              </div>
+            </div>
+          </div>
+          <div class="column-empty">Arraste negócios aqui</div>
+        </div>
+
+        <!-- Column 4: Negociação -->
+        <div class="kanban-column" data-stage="negociacao">
+          <div class="column-header" style="border-top-color:oklch(0.5 0.2 50);">
+            <div class="column-name">Negociação</div>
+            <div class="column-meta">
+              <div class="column-count">1 negócio</div>
+              <div class="column-value">R$ 22.000</div>
+            </div>
+          </div>
+          <div class="column-body">
+            <div class="deal-card" draggable="true">
+              <div class="deal-header">
+                <div class="deal-name">SoftCorp - Custom</div>
+                <i data-lucide="grip-vertical" class="drag-handle" style="width:14px; height:14px;"></i>
+              </div>
+              <div class="deal-company">
+                <div class="company-avatar" style="background:oklch(0.5 0.15 250);">S</div>
+                <div class="company-name">SoftCorp</div>
+              </div>
+              <div class="deal-value">R$ 22.000</div>
+              <div class="probability-bar">
+                <div class="probability-fill" style="width:80%;"></div>
+              </div>
+              <div class="deal-ai-signals">
+                <span>⚠️</span>
+              </div>
+              <div class="deal-meta">
+                <div class="deal-last-activity">1d atrás</div>
+                <div class="deal-owner">MS</div>
+              </div>
+            </div>
+          </div>
+          <div class="column-empty">Arraste negócios aqui</div>
+        </div>
+
+        <!-- Column 5: Fechado -->
+        <div class="kanban-column" data-stage="fechado">
+          <div class="column-header" style="border-top-color:var(--green);">
+            <div class="column-name">Fechado</div>
+            <div class="column-meta">
+              <div class="column-count">1 negócio</div>
+              <div class="column-value">R$ 4.800</div>
+            </div>
+          </div>
+          <div class="column-body">
+            <div class="deal-card" style="opacity:0.7;">
+              <div class="deal-header">
+                <div class="deal-name">WebInc - Plano Basic</div>
+                <i data-lucide="grip-vertical" class="drag-handle" style="width:14px; height:14px;"></i>
+              </div>
+              <div class="deal-company">
+                <div class="company-avatar" style="background:oklch(0.5 0.15 155);">W</div>
+                <div class="company-name">WebInc</div>
+              </div>
+              <div class="deal-value">R$ 4.800</div>
+              <div class="probability-bar">
+                <div class="probability-fill" style="width:100%; background:var(--green);"></div>
+              </div>
+              <div class="deal-meta">
+                <div class="deal-last-activity">3d atrás</div>
+                <div class="deal-owner">JS</div>
+              </div>
+            </div>
+          </div>
+          <div class="column-empty">Arraste negócios aqui</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- List View -->
+    <div class="list-container" id="listView">
+      <table class="deals-table" id="dealsTable">
+        <thead>
+          <tr>
+            <th data-sort="name" class="sorted">
+              Negócio
+              <i data-lucide="arrow-up" style="width:12px; height:12px;"></i>
+            </th>
+            <th data-sort="company">Empresa</th>
+            <th data-sort="value">Valor</th>
+            <th data-sort="stage">Estágio</th>
+            <th data-sort="probability">Prob.</th>
+            <th>Owner</th>
+            <th>Tags</th>
+            <th>AI</th>
+            <th data-sort="activity">Última atividade</th>
+          </tr>
+        </thead>
+        <tbody id="dealsBody">
+          <tr data-stage="lead" data-hot="true">
+            <td>
+              <div class="deal-cell">
+                <div class="deal-cell-name">Acme Corp - Enterprise</div>
+              </div>
+            </td>
+            <td>
+              <div class="deal-cell-company">
+                <div class="company-avatar">A</div>
+                <span>Acme Corp</span>
+              </div>
+            </td>
+            <td class="value-cell">R$ 14.200</td>
+            <td><span class="stage-badge lead">Lead</span></td>
+            <td>
+              <div class="probability-cell">
+                <div class="probability-mini-bar">
+                  <div class="probability-mini-fill" style="width:20%;"></div>
+                </div>
+                <span>20%</span>
+              </div>
+            </td>
+            <td>
+              <div class="owner-cell">
+                <div class="owner-avatar">MS</div>
+                <span>Marina</span>
+              </div>
+            </td>
+            <td>
+              <div class="tags-cell">
+                <span class="deal-tag">Enterprise</span>
+                <span class="deal-tag">Quente</span>
+              </div>
+            </td>
+            <td>
+              <div class="ai-signals-cell">
+                <span>🔥</span>
+                <span>✨</span>
+              </div>
+            </td>
+            <td class="last-activity-cell">2h atrás</td>
+          </tr>
+          <tr data-stage="lead">
+            <td>
+              <div class="deal-cell">
+                <div class="deal-cell-name">TechStart - Plano Business</div>
+              </div>
+            </td>
+            <td>
+              <div class="deal-cell-company">
+                <div class="company-avatar" style="background:oklch(0.5 0.2 350);">T</div>
+                <span>TechStart</span>
+              </div>
+            </td>
+            <td class="value-cell">R$ 8.500</td>
+            <td><span class="stage-badge lead">Lead</span></td>
+            <td>
+              <div class="probability-cell">
+                <div class="probability-mini-bar">
+                  <div class="probability-mini-fill" style="width:15%;"></div>
+                </div>
+                <span>15%</span>
+              </div>
+            </td>
+            <td>
+              <div class="owner-cell">
+                <div class="owner-avatar" style="background:oklch(0.5 0.2 350);">JS</div>
+                <span>João</span>
+              </div>
+            </td>
+            <td>
+              <div class="tags-cell">
+                <span class="deal-tag">SMB</span>
+              </div>
+            </td>
+            <td>
+              <div class="ai-signals-cell"></div>
+            </td>
+            <td class="last-activity-cell">1d atrás</td>
+          </tr>
+          <tr data-stage="qualificado" data-hot="true">
+            <td>
+              <div class="deal-cell">
+                <div class="deal-cell-name">Inova Ltda - Expansão</div>
+              </div>
+            </td>
+            <td>
+              <div class="deal-cell-company">
+                <div class="company-avatar" style="background:oklch(0.5 0.15 200);">I</div>
+                <span>Inova Ltda</span>
+              </div>
+            </td>
+            <td class="value-cell">R$ 12.000</td>
+            <td><span class="stage-badge qualificado">Qualificado</span></td>
+            <td>
+              <div class="probability-cell">
+                <div class="probability-mini-bar">
+                  <div class="probability-mini-fill" style="width:40%;"></div>
+                </div>
+                <span>40%</span>
+              </div>
+            </td>
+            <td>
+              <div class="owner-cell">
+                <div class="owner-avatar">MS</div>
+                <span>Marina</span>
+              </div>
+            </td>
+            <td>
+              <div class="tags-cell">
+                <span class="deal-tag">Recorrente</span>
+                <span class="deal-tag">Quente</span>
+              </div>
+            </td>
+            <td>
+              <div class="ai-signals-cell">
+                <span>🔥</span>
+                <span>⚠️</span>
+              </div>
+            </td>
+            <td class="last-activity-cell">3h atrás</td>
+          </tr>
+          <tr data-stage="proposta">
+            <td>
+              <div class="deal-cell">
+                <div class="deal-cell-name">GrowB2B - Plano Annual</div>
+              </div>
+            </td>
+            <td>
+              <div class="deal-cell-company">
+                <div class="company-avatar" style="background:oklch(0.5 0.2 145);">G</div>
+                <span>GrowB2B</span>
+              </div>
+            </td>
+            <td class="value-cell">R$ 16.800</td>
+            <td><span class="stage-badge proposta">Proposta</span></td>
+            <td>
+              <div class="probability-cell">
+                <div class="probability-mini-bar">
+                  <div class="probability-mini-fill" style="width:65%;"></div>
+                </div>
+                <span>65%</span>
+              </div>
+            </td>
+            <td>
+              <div class="owner-cell">
+                <div class="owner-avatar" style="background:oklch(0.5 0.2 145);">JS</div>
+                <span>João</span>
+              </div>
+            </td>
+            <td>
+              <div class="tags-cell">
+                <span class="deal-tag">Enterprise</span>
+              </div>
+            </td>
+            <td>
+              <div class="ai-signals-cell">
+                <span>✨</span>
+              </div>
+            </td>
+            <td class="last-activity-cell">5h atrás</td>
+          </tr>
+          <tr data-stage="negociacao">
+            <td>
+              <div class="deal-cell">
+                <div class="deal-cell-name">SoftCorp - Custom</div>
+              </div>
+            </td>
+            <td>
+              <div class="deal-cell-company">
+                <div class="company-avatar" style="background:oklch(0.5 0.15 250);">S</div>
+                <span>SoftCorp</span>
+              </div>
+            </td>
+            <td class="value-cell">R$ 22.000</td>
+            <td><span class="stage-badge negociacao">Negociação</span></td>
+            <td>
+              <div class="probability-cell">
+                <div class="probability-mini-bar">
+                  <div class="probability-mini-fill" style="width:80%;"></div>
+                </div>
+                <span>80%</span>
+              </div>
+            </td>
+            <td>
+              <div class="owner-cell">
+                <div class="owner-avatar">MS</div>
+                <span>Marina</span>
+              </div>
+            </td>
+            <td>
+              <div class="tags-cell"></div>
+            </td>
+            <td>
+              <div class="ai-signals-cell">
+                <span>⚠️</span>
+              </div>
+            </td>
+            <td class="last-activity-cell">1d atrás</td>
+          </tr>
+          <tr data-stage="fechado">
+            <td>
+              <div class="deal-cell">
+                <div class="deal-cell-name">WebInc - Plano Basic</div>
+              </div>
+            </td>
+            <td>
+              <div class="deal-cell-company">
+                <div class="company-avatar" style="background:oklch(0.5 0.15 155);">W</div>
+                <span>WebInc</span>
+              </div>
+            </td>
+            <td class="value-cell">R$ 4.800</td>
+            <td><span class="stage-badge fechado">Fechado</span></td>
+            <td>
+              <div class="probability-cell">
+                <div class="probability-mini-bar">
+                  <div class="probability-mini-fill" style="width:100%; background:var(--green);"></div>
+                </div>
+                <span>100%</span>
+              </div>
+            </td>
+            <td>
+              <div class="owner-cell">
+                <div class="owner-avatar" style="background:oklch(0.5 0.15 155);">JS</div>
+                <span>João</span>
+              </div>
+            </td>
+            <td>
+              <div class="tags-cell"></div>
+            </td>
+            <td>
+              <div class="ai-signals-cell"></div>
+            </td>
+            <td class="last-activity-cell">3d atrás</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right-panel" id="rightPanel">
+    <div class="panel-header">
+      <div class="panel-title">Acme Corp - Enterprise</div>
+      <button class="panel-close" id="closePanel">
+        <i data-lucide="x" style="width:16px; height:16px;"></i>
+      </button>
+    </div>
+
+    <div class="panel-tabs">
+      <button class="panel-tab active" data-tab="visao-geral">Visão Geral</button>
+      <button class="panel-tab" data-tab="conversas">Conversas</button>
+      <button class="panel-tab" data-tab="atividades">Atividades</button>
+      <button class="panel-tab" data-tab="arquivos">Arquivos</button>
+      <button class="panel-tab" data-tab="ia-insights">✨ IA Insights</button>
+    </div>
+
+    <div class="panel-content">
+      <!-- Visão Geral Tab -->
+      <div class="tab-content active" id="visao-geral">
+        <p style="font-size:0.875rem; color:var(--muted-text); line-height:1.5;">
+          Negócio: Acme Corp - Enterprise<br>
+          Valor: R$ 14.200<br>
+          Estágio: Lead<br>
+          Probabilidade: 20%<br>
+          Owner: Marina<br>
+          Tags: Enterprise, Quente
+        </p>
+      </div>
+
+      <!-- Conversas Tab -->
+      <div class="tab-content" id="conversas">
+        <p style="font-size:0.875rem; color:var(--muted-text);">3 conversas relacionadas</p>
+      </div>
+
+      <!-- Atividades Tab -->
+      <div class="tab-content" id="atividades">
+        <p style="font-size:0.875rem; color:var(--muted-text);">5 atividades recentes</p>
+      </div>
+
+      <!-- Arquivos Tab -->
+      <div class="tab-content" id="arquivos">
+        <p style="font-size:0.875rem; color:var(--muted-text);">2 arquivos anexados</p>
+      </div>
+
+      <!-- IA Insights Tab -->
+      <div class="tab-content" id="ia-insights">
+        <div class="win-probability">
+          <div class="win-value">20%</div>
+          <div class="win-label">Probabilidade de fechamento</div>
+          <div style="font-size:0.75rem; color:var(--muted-text); margin-top:0.5rem;">
+            Baseado em 12 interações, perfil da empresa e histórico de conversas
+          </div>
+        </div>
+
+        <div class="ia-section">
+          <div class="ia-section-title">
+            <i data-lucide="sparkle" style="width:12px; height:12px; color:var(--accent);"></i>
+            Ações sugeridas
+          </div>
+          <ul class="ia-list">
+            <li>Enviar proposta comercial customizada para Enterprise</li>
+            <li>Agendar demo com decisores (faltam 2 dias para resposta)</li>
+            <li>Aplicar desconto de 15% para fechamento no trimestre</li>
+          </ul>
+        </div>
+
+        <div class="ia-section">
+          <div class="ia-section-title">
+            <i data-lucide="alert-triangle" style="width:12px; height:12px; color:var(--yellow);"></i>
+            Fatores de risco
+          </div>
+          <ul class="ia-list">
+            <li>Comparando 3 soluções concorrentes</li>
+            <li>Preço citado como obstáculo 2x nas últimas 3 interações</li>
+            <li>Sem resposta há 48h</li>
+          </ul>
+        </div>
+
+        <div class="ia-section">
+          <div class="ia-section-title">
+            <i data-lucide="git-branch" style="width:12px; height:12px; color:var(--accent);"></i>
+            Negócios similares
+          </div>
+          <div class="similar-deal">
+            <div class="similar-deal-name">TechStart - Plano Business</div>
+            <div class="similar-deal-meta">
+              <span>Valor: R$ 8.500</span>
+              <span>Fechado em 15 dias</span>
+              <span>Taxa: 85%</span>
+            </div>
+          </div>
+          <div class="similar-deal">
+            <div class="similar-deal-name">GrowB2B - Plano Annual</div>
+            <div class="similar-deal-meta">
+              <span>Valor: R$ 16.800</span>
+              <span>Fechado em 22 dias</span>
+              <span>Taxa: 72%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Collapse sidebar
+    const collapseBtn = document.getElementById('collapseBtn');
+    const sidebar = document.getElementById('sidebar');
+    collapseBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+      const icon = collapseBtn.querySelector('i');
+      const isCollapsed = sidebar.classList.contains('collapsed');
+      icon.setAttribute('data-lucide', isCollapsed ? 'panel-right' : 'panel-left');
+      lucide.createIcons();
+    });
+
+    // View toggle
+    const kanbanContainer = document.getElementById('kanbanContainer');
+    const listContainer = document.getElementById('listView');
+
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+
+        const view = this.dataset.view;
+
+        if (view === 'kanban') {
+          kanbanContainer.style.display = 'block';
+          listContainer.style.display = 'none';
+        } else if (view === 'lista') {
+          kanbanContainer.style.display = 'none';
+          listContainer.style.display = 'block';
+        } else if (view === 'forecast') {
+          kanbanContainer.style.display = 'none';
+          listContainer.style.display = 'none';
+          alert('Forecast view em desenvolvimento');
+        }
+      });
+    });
+
+    // AI filter toggle
+    const aiFilterBtn = document.getElementById('aiFilterBtn');
+    aiFilterBtn.addEventListener('click', function() {
+      this.classList.toggle('active');
+      const isActive = this.classList.contains('active');
+
+      // Filter kanban cards
+      document.querySelectorAll('.deal-card').forEach(card => {
+        if (isActive) {
+          card.style.display = card.dataset.hot ? 'block' : 'none';
+        } else {
+          card.style.display = 'block';
+        }
+      });
+
+      // Filter list rows
+      document.querySelectorAll('#dealsBody tr').forEach(row => {
+        if (isActive) {
+          row.style.display = row.dataset.hot ? 'table-row' : 'none';
+        } else {
+          row.style.display = 'table-row';
+        }
+      });
+    });
+
+    // Right panel toggle
+    const rightPanel = document.getElementById('rightPanel');
+    const closePanel = document.getElementById('closePanel');
+
+    // Kanban cards click
+    document.querySelectorAll('.deal-card').forEach(card => {
+      card.addEventListener('click', function(e) {
+        if (e.target.closest('.drag-handle')) return;
+        rightPanel.classList.add('open');
+        const dealName = this.querySelector('.deal-name').textContent;
+        rightPanel.querySelector('.panel-title').textContent = dealName;
+      });
+    });
+
+    // List rows click
+    document.querySelectorAll('#dealsBody tr').forEach(row => {
+      row.addEventListener('click', function() {
+        document.querySelectorAll('#dealsBody tr').forEach(r => r.classList.remove('selected'));
+        this.classList.add('selected');
+        rightPanel.classList.add('open');
+        const dealName = this.querySelector('.deal-cell-name').textContent;
+        rightPanel.querySelector('.panel-title').textContent = dealName;
+      });
+    });
+
+    closePanel.addEventListener('click', () => {
+      rightPanel.classList.remove('open');
+    });
+
+    // Panel tabs
+    document.querySelectorAll('.panel-tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        const tabId = this.dataset.tab;
+        document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+      });
+    });
+
+    // Table sorting
+    let sortColumn = 'name';
+    let sortDirection = 'asc';
+
+    document.querySelectorAll('.deals-table thead th[data-sort]').forEach(th => {
+      th.addEventListener('click', function() {
+        const column = this.dataset.sort;
+
+        // Update sort indicators
+        document.querySelectorAll('.deals-table thead th').forEach(h => {
+          h.classList.remove('sorted');
+          const icon = h.querySelector('i');
+          if (icon) icon.remove();
+        });
+
+        // Toggle direction if same column
+        if (column === sortColumn) {
+          sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+          sortColumn = column;
+          sortDirection = 'asc';
+        }
+
+        // Add indicator
+        this.classList.add('sorted');
+        const icon = document.createElement('i');
+        icon.setAttribute('data-lucide', sortDirection === 'asc' ? 'arrow-up' : 'arrow-down');
+        icon.style.width = '12px';
+        icon.style.height = '12px';
+        this.appendChild(icon);
+        lucide.createIcons();
+
+        // Sort rows
+        const tbody = document.getElementById('dealsBody');
+        const rows = Array.from(tbody.querySelectorAll('tr');
+
+        rows.sort((a, b) => {
+          let aVal, bVal;
+
+          switch(column) {
+            case 'name':
+              aVal = a.querySelector('.deal-cell-name').textContent;
+              bVal = b.querySelector('.deal-cell-name').textContent;
+              break;
+            case 'company':
+              aVal = a.querySelector('.deal-cell-company span').textContent;
+              bVal = b.querySelector('.deal-cell-company span').textContent;
+              break;
+            case 'value':
+              aVal = parseFloat(a.querySelector('.value-cell').textContent.replace(/[^0-9.]/g, '');
+              bVal = parseFloat(b.querySelector('.value-cell').textContent.replace(/[^0-9.]/g, '');
+              break;
+            case 'stage':
+              aVal = a.dataset.stage;
+              bVal = b.dataset.stage;
+              break;
+            case 'probability':
+              aVal = parseFloat(a.querySelector('.probability-cell span:last-child').textContent);
+              bVal = parseFloat(b.querySelector('.probability-cell span:last-child').textContent);
+              break;
+            case 'activity':
+              aVal = a.querySelector('.last-activity-cell').textContent;
+              bVal = b.querySelector('.last-activity-cell').textContent;
+              break;
+            default:
+              return 0;
+          }
+
+          if (typeof aVal === 'string') {
+            return sortDirection === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+          } else {
+            return sortDirection === 'asc' ? aVal - bVal : bVal - aVal;
+          }
+        });
+
+        rows.forEach(row => tbody.appendChild(row));
+      });
+    });
+
+    // Drag and drop
+    let draggedCard = null;
+
+    document.querySelectorAll('.deal-card').forEach(card => {
+      card.addEventListener('dragstart', function(e) {
+        draggedCard = this;
+        setTimeout(() => this.classList.add('dragging'), 0);
+      });
+
+      card.addEventListener('dragend', function() {
+        this.classList.remove('dragging');
+        draggedCard = null;
+      });
+    });
+
+    document.querySelectorAll('.kanban-column').forEach(column => {
+      column.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.classList.add('drag-over');
+      });
+
+      column.addEventListener('dragleave', function() {
+        this.classList.remove('drag-over');
+      });
+
+      column.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+        if (draggedCard) {
+          this.querySelector('.column-body').appendChild(draggedCard);
+          updateColumnCounts();
+        }
+      });
+    });
+
+    function updateColumnCounts() {
+      document.querySelectorAll('.kanban-column').forEach(column => {
+        const count = column.querySelectorAll('.deal-card').length;
+        const value = Array.from(column.querySelectorAll('.deal-card').reduce((sum, card) => {
+          const valText = card.querySelector('.deal-value').textContent;
+          const num = parseFloat(valText.replace(/[^0-9.]/g, '');
+          return sum + (isNaN(num) ? 0 : num);
+        }, 0);
+        column.querySelector('.column-count').textContent = `${count} negócio${count !== 1 ? 's' : ''}`;
+        column.querySelector('.column-value').textContent = `R$ ${value.toLocaleString('pt-BR')}`;
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1235 @@
+
+<!doctype html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reativ-AI - Onboarding</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --radius: 0.625rem;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --bg: oklch(1 0 0);
+      --fg: oklch(0.129 0.042 264.695);
+      --surface: oklch(0.968 0.007 247.896);
+      --border: oklch(0.929 0.013 255.508);
+      --accent: oklch(0.208 0.042 265.755);
+      --accent-ring: oklch(0.704 0.04 256.788);
+      --input-bg: oklch(1 0 0);
+      --card-bg: oklch(1 0 0);
+      --muted-text: oklch(0.5 0.02 250);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(0.129 0.042 264.695);
+        --fg: oklch(0.984 0.003 247.858);
+        --surface: oklch(0.279 0.041 260.031);
+        --border: oklch(0.485 0.041 260.031);
+        --accent: oklch(0.704 0.04 256.788);
+        --accent-ring: oklch(0.704 0.04 256.788);
+        --input-bg: oklch(0.279 0.041 260.031);
+        --card-bg: oklch(0.279 0.041 260.031);
+        --muted-text: oklch(0.7 0.02 250);
+      }
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: var(--font-body);
+      color: var(--fg);
+      min-height:100vh;
+      transition: background 0.2s, color 0.2s;
+      background: linear-gradient(135deg, oklch(0.208 0.042 265.755 / 0.05) 0%, oklch(0.5 0.2 300 / 0.05) 50%, oklch(0.704 0.04 256.788 / 0.05) 100%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:1rem;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      position:fixed;
+      top:0;
+      left:0;
+      right:0;
+      padding:1.25rem 2rem;
+      background:oklch(1 0 0 / 0.8);
+      backdrop-filter:blur(10px);
+      z-index:10;
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+    }
+
+    .skip-link {
+      margin-left:auto;
+      font-size:0.75rem;
+      color:var(--muted-text);
+      text-decoration:none;
+      cursor:pointer;
+      transition: color 0.15s;
+    }
+
+    .skip-link:hover { color:var(--accent); }
+
+    .progress-steps {
+      display:flex;
+      gap:0;
+      flex:1;
+      max-width:600px;
+      margin:0 auto;
+    }
+
+    .progress-step {
+      flex:1;
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+    }
+
+    .step-dot {
+      width:24px;
+      height:24px;
+      border-radius:50%;
+      border:2px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.625rem;
+      font-weight:600;
+      color:var(--muted-text);
+      background:var(--bg);
+      transition: all 0.3s;
+      flex-shrink:0;
+    }
+
+    .progress-step.active .step-dot {
+      border-color:var(--accent);
+      background:var(--accent);
+      color:white;
+    }
+
+    .progress-step.completed .step-dot {
+      border-color:var(--green, oklch(0.6 0.2 145));
+      background:var(--green, oklch(0.6 0.2 145));
+      color:white;
+    }
+
+    .step-label {
+      font-size:0.6875rem;
+      color:var(--muted-text);
+      transition: color 0.3s;
+    }
+
+    .progress-step.active .step-label { color:var(--fg); font-weight:500; }
+    .progress-step.completed .step-label { color:var(--green, oklch(0.6 0.2 145)); }
+
+    .progress-line {
+      flex:1;
+      height:2px;
+      background:var(--border);
+      margin:0 0.5rem;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .progress-line-fill {
+      position:absolute;
+      top:0; left:0;
+      height:100%;
+      background:var(--accent);
+      transition: width 0.3s;
+    }
+
+    /* Onboarding Card */
+    .onboarding-card {
+      width:100%;
+      max-width:640px;
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:1rem;
+      padding:2.5rem;
+      box-shadow:0 4px 24px rgba(0,0,0,0.05);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .step-content {
+      display:none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .step-content.active { display:block; }
+
+    @keyframes fadeIn {
+      from { opacity:0; transform:translateY(10px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+
+    /* Step 1: Welcome */
+    .welcome-illustration {
+      width:120px;
+      height:120px;
+      margin:0 auto 1.5rem;
+      background:linear-gradient(135deg, var(--accent), oklch(0.5 0.2 300));
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:3rem;
+    }
+
+    .welcome-title {
+      font-size:1.5rem;
+      font-weight:600;
+      text-align:center;
+      margin-bottom:0.5rem;
+    }
+
+    .welcome-subtitle {
+      font-size:0.875rem;
+      color:var(--muted-text);
+      text-align:center;
+      margin-bottom:2rem;
+    }
+
+    /* Step 2: Company */
+    .step-title {
+      font-size:1.25rem;
+      font-weight:600;
+      margin-bottom:0.375rem;
+    }
+
+    .step-description {
+      font-size:0.875rem;
+      color:var(--muted-text);
+      margin-bottom:1.5rem;
+    }
+
+    .form-group {
+      margin-bottom:1.25rem;
+    }
+
+    .form-label {
+      display:block;
+      font-size:0.75rem;
+      font-weight:500;
+      color:var(--muted-text);
+      text-transform:uppercase;
+      letter-spacing:0.05em;
+      margin-bottom:0.5rem;
+    }
+
+    .form-input {
+      width:100%;
+      padding:0.625rem 0.875rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--input-bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.875rem;
+      outline:none;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus { border-color:var(--accent); outline:2px solid var(--accent-ring); outline-offset:2px; }
+
+    .form-select {
+      width:100%;
+      padding:0.625rem 0.875rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--input-bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.875rem;
+      cursor:pointer;
+      outline:none;
+    }
+
+    .radio-cards {
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:0.75rem;
+    }
+
+    .radio-card {
+      padding:1rem 0.75rem;
+      border:2px solid var(--border);
+      border-radius:var(--radius);
+      text-align:center;
+      cursor:pointer;
+      transition: all 0.15s;
+    }
+
+    .radio-card:hover { border-color:var(--accent); }
+    .radio-card.selected { border-color:var(--accent); background:oklch(0.208 0.042 265.755 / 0.05); }
+
+    .radio-card-icon {
+      font-size:1.5rem;
+      margin-bottom:0.5rem;
+    }
+
+    .radio-card-label {
+      font-size:0.75rem;
+      font-weight:500;
+    }
+
+    /* Step 3: Channels */
+    .channels-grid {
+      display:grid;
+      grid-template-columns:repeat(2, 1fr);
+      gap:1rem;
+    }
+
+    .channel-card {
+      padding:1.25rem;
+      border:2px solid var(--border);
+      border-radius:var(--radius);
+      text-align:center;
+      cursor:pointer;
+      transition: all 0.15s;
+      position:relative;
+    }
+
+    .channel-card:hover { border-color:var(--accent); }
+    .channel-card.selected { border-color:var(--accent); background:oklch(0.208 0.042 265.755 / 0.05); }
+
+    .channel-card.selected::after {
+      content:'✓';
+      position:absolute;
+      top:0.5rem;
+      right:0.5rem;
+      width:20px;
+      height:20px;
+      border-radius:50%;
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.625rem;
+      font-weight:600;
+    }
+
+    .channel-icon {
+      width:48px;
+      height:48px;
+      border-radius:var(--radius);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin:0 auto 0.75rem;
+      font-size:1.5rem;
+    }
+
+    .channel-card[data-channel="whatsapp"] .channel-icon { background:oklch(0.95 0.05 155); color:oklch(0.55 0.15 155); }
+    .channel-card[data-channel="instagram"] .channel-icon { background:oklch(0.95 0.05 350); color:oklch(0.5 0.2 350); }
+    .channel-card[data-channel="email"] .channel-icon { background:oklch(0.95 0.05 250); color:var(--accent); }
+    .channel-card[data-channel="webchat"] .channel-icon { background:oklch(0.95 0.05 200); color:oklch(0.5 0.15 200); }
+
+    .channel-name {
+      font-size:0.875rem;
+      font-weight:500;
+      margin-bottom:0.25rem;
+    }
+
+    .channel-desc {
+      font-size:0.75rem;
+      color:var(--muted-text);
+    }
+
+    .connect-btn {
+      margin-top:0.75rem;
+      padding:0.375rem 0.75rem;
+      background:var(--accent);
+      color:white;
+      border:none;
+      border-radius:6px;
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      font-weight:500;
+      cursor:pointer;
+      transition: opacity 0.2s;
+    }
+
+    .connect-btn:hover { opacity:0.9; }
+
+    /* Step 4: Team */
+    .chips-container {
+      display:flex;
+      flex-wrap:wrap;
+      gap:0.5rem;
+      padding:0.75rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--input-bg);
+      min-height:44px;
+      cursor:text;
+      transition: border-color 0.2s;
+    }
+
+    .chips-container:focus-within { border-color:var(--accent); outline:2px solid var(--accent-ring); outline-offset:2px; }
+
+    .email-chip {
+      display:inline-flex;
+      align-items:center;
+      gap:0.375rem;
+      padding:0.25rem 0.5rem;
+      background:var(--surface);
+      border-radius:1rem;
+      font-size:0.75rem;
+    }
+
+    .chip-remove {
+      background:none;
+      border:none;
+      cursor:pointer;
+      color:var(--muted-text);
+      display:flex;
+      align-items:center;
+      padding:0;
+    }
+
+    .chip-input {
+      border:none;
+      background:transparent;
+      font-family:var(--font-body);
+      font-size:0.875rem;
+      color:var(--fg);
+      outline:none;
+      flex:1;
+      min-width:120px;
+    }
+
+    .role-selector {
+      display:flex;
+      gap:0.5rem;
+      margin-top:1rem;
+    }
+
+    .role-btn {
+      padding:0.375rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:6px;
+      background:var(--bg);
+      color:var(--muted-text);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      cursor:pointer;
+      transition: all 0.15s;
+    }
+
+    .role-btn.active { background:var(--accent); color:white; border-color:var(--accent); }
+    .role-btn:hover:not(.active) { border-color:var(--accent); }
+
+    /* Step 5: AI Config */
+    .ai-toggle-card {
+      padding:1rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      margin-bottom:0.75rem;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      transition: border-color 0.15s;
+    }
+
+    .ai-toggle-card:hover { border-color:var(--accent); }
+
+    .ai-toggle-info {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+    }
+
+    .ai-toggle-icon {
+      width:32px;
+      height:32px;
+      border-radius:var(--radius);
+      background:linear-gradient(135deg, var(--accent), oklch(0.5 0.2 300));
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+    }
+
+    .ai-toggle-label {
+      font-size:0.875rem;
+      font-weight:500;
+    }
+
+    .ai-toggle-desc {
+      font-size:0.75rem;
+      color:var(--muted-text);
+    }
+
+    .recommended-badge {
+      font-size:0.625rem;
+      padding:0.125rem 0.375rem;
+      border-radius:0.5rem;
+      background:oklch(0.95 0.05 145);
+      color:oklch(0.6 0.2 145);
+      font-weight:500;
+      margin-left:0.5rem;
+    }
+
+    .toggle-switch {
+      width:36px;
+      height:20px;
+      border-radius:10px;
+      background:var(--surface);
+      border:1px solid var(--border);
+      cursor:pointer;
+      position:relative;
+      transition: background 0.2s, border-color 0.2s;
+      flex-shrink:0;
+    }
+
+    .toggle-switch.active {
+      background:var(--accent);
+      border-color:var(--accent);
+    }
+
+    .toggle-thumb {
+      width:16px;
+      height:16px;
+      border-radius:50%;
+      background:white;
+      position:absolute;
+      top:1px;
+      left:1px;
+      transition: transform 0.2s;
+    }
+
+    .toggle-switch.active .toggle-thumb {
+      transform:translateX(16px);
+    }
+
+    .slider-container {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      margin-top:1.5rem;
+    }
+
+    .slider {
+      flex:1;
+      -webkit-appearance:none;
+      height:4px;
+      border-radius:2px;
+      background:var(--surface);
+      outline:none;
+    }
+
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance:none;
+      width:16px;
+      height:16px;
+      border-radius:50%;
+      background:var(--accent);
+      cursor:pointer;
+    }
+
+    .slider-value {
+      font-size:0.875rem;
+      font-weight:600;
+      min-width:3rem;
+      text-align:right;
+    }
+
+    /* Final State */
+    .final-state {
+      text-align:center;
+      padding:2rem 0;
+    }
+
+    .final-icon {
+      width:80px;
+      height:80px;
+      border-radius:50%;
+      background:linear-gradient(135deg, var(--accent), oklch(0.5 0.2 300));
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:2rem;
+      margin:0 auto 1.5rem;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform:scale(1); }
+      50% { transform:scale(1.05); }
+    }
+
+    .final-title {
+      font-size:1.5rem;
+      font-weight:600;
+      margin-bottom:0.5rem;
+    }
+
+    .final-subtitle {
+      font-size:0.875rem;
+      color:var(--muted-text);
+      margin-bottom:2rem;
+    }
+
+    .quick-start-grid {
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:1rem;
+    }
+
+    .quick-start-card {
+      padding:1.25rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      text-align:center;
+      cursor:pointer;
+      transition: all 0.15s;
+    }
+
+    .quick-start-card:hover { border-color:var(--accent); background:oklch(0.208 0.042 265.755 / 0.05); }
+
+    .quick-start-icon {
+      width:40px;
+      height:40px;
+      border-radius:var(--radius);
+      background:var(--surface);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin:0 auto 0.75rem;
+      color:var(--accent);
+    }
+
+    .quick-start-label {
+      font-size:0.75rem;
+      font-weight:500;
+    }
+
+    /* Buttons */
+    .button-row {
+      display:flex;
+      justify-content:space-between;
+      margin-top:2rem;
+      padding-top:1.5rem;
+      border-top:1px solid var(--border);
+    }
+
+    .btn {
+      padding:0.625rem 1.25rem;
+      border-radius:var(--radius);
+      font-family:var(--font-body);
+      font-size:0.875rem;
+      font-weight:500;
+      cursor:pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-ghost {
+      background:transparent;
+      color:var(--muted-text);
+      border:1px solid transparent;
+    }
+
+    .btn-ghost:hover { color:var(--fg); background:var(--surface); }
+    .btn-outline {
+      background:var(--bg);
+      color:var(--fg);
+      border:1px solid var(--border);
+    }
+
+    .btn-outline:hover { border-color:var(--accent); }
+    .btn-primary {
+      background:var(--accent);
+      color:white;
+      border:none;
+      display:inline-flex;
+      align-items:center;
+      gap:0.5rem;
+    }
+
+    .btn-primary:hover { opacity:0.9; }
+
+    .btn:disabled {
+      opacity:0.5;
+      cursor:not-allowed;
+    }
+
+    /* Skip link for card */
+    .card-skip {
+      position:absolute;
+      top:1rem;
+      right:1.25rem;
+      font-size:0.75rem;
+      color:var(--muted-text);
+      text-decoration:none;
+      cursor:pointer;
+      z-index:5;
+      transition: color 0.15s;
+    }
+
+    .card-skip:hover { color:var(--accent); }
+
+    /* Confetti */
+    .confetti-container {
+      position:fixed;
+      top:0; left:0;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+      z-index:100;
+    }
+
+    .confetti {
+      position:absolute;
+      width:10px;
+      height:10px;
+      border-radius:2px;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform:translateY(-10px) rotate(0deg); opacity:1; }
+      100% { transform:translateY(100vh) rotate(720deg); opacity:0; }
+    }
+
+    @media (max-width:768px) {
+      .onboarding-card { padding:1.5rem; }
+      .radio-cards { grid-template-columns:repeat(2, 1fr); }
+      .channels-grid { grid-template-columns:1fr; }
+      .quick-start-grid { grid-template-columns:1fr; }
+      .progress-steps { max-width:100%; }
+      .step-label { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Progress Bar -->
+  <div class="progress-container">
+    <div class="progress-steps">
+      <div class="progress-step active" data-step="1">
+        <div class="step-dot">1</div>
+        <div class="step-label">Boas-vindas</div>
+      </div>
+      <div class="progress-line"><div class="progress-line-fill" style="width:0%;"></div></div>
+      <div class="progress-step" data-step="2">
+        <div class="step-dot">2</div>
+        <div class="step-label">Empresa</div>
+      </div>
+      <div class="progress-line"><div class="progress-line-fill" style="width:0%;"></div></div>
+      <div class="progress-step" data-step="3">
+        <div class="step-dot">3</div>
+        <div class="step-label">Canais</div>
+      </div>
+      <div class="progress-line"><div class="progress-line-fill" style="width:0%;"></div></div>
+      <div class="progress-step" data-step="4">
+        <div class="step-dot">4</div>
+        <div class="step-label">Equipe</div>
+      </div>
+      <div class="progress-line"><div class="progress-line-fill" style="width:0%;"></div></div>
+      <div class="progress-step" data-step="5">
+        <div class="step-dot">5</div>
+        <div class="step-label">IA</div>
+      </div>
+    </div>
+    <a class="skip-link" onclick="skipOnboarding()">Pular configuração</a>
+  </div>
+
+  <!-- Onboarding Card -->
+  <div class="onboarding-card">
+    <!-- Step 1: Welcome -->
+    <div class="step-content active" id="step1">
+      <a class="card-skip" onclick="skipOnboarding()">Pular</a>
+      <div class="welcome-illustration">🚀</div>
+      <h1 class="welcome-title">Bem-vinda ao Reativ-AI, Marina! 🚀</h1>
+      <p class="welcome-subtitle">Vamos configurar sua conta em 2 minutos</p>
+      <button class="btn btn-primary" style="width:100%; padding:0.75rem;" onclick="nextStep()">
+        Vamos começar
+        <i data-lucide="arrow-right" style="width:16px; height:16px;"></i>
+      </button>
+    </div>
+
+    <!-- Step 2: Company -->
+    <div class="step-content" id="step2">
+      <a class="card-skip" onclick="skipOnboarding()">Pular</a>
+      <h2 class="step-title">Sobre sua empresa</h2>
+      <p class="step-description">Conta para gente um pouco sobre onde você trabalha</p>
+
+      <div class="form-group">
+        <label class="form-label">Nome da empresa</label>
+        <input type="text" class="form-input" placeholder="Ex: Acme Corp" value="Acme Corp">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Setor</label>
+        <select class="form-select">
+          <option>Tecnologia</option>
+          <option>Varejo</option>
+          <option>Saúde</option>
+          <option>Finanças</option>
+          <option>Outro</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Tamanho do time de vendas</label>
+        <div class="radio-cards">
+          <div class="radio-card selected" onclick="selectRadioCard(this)">
+            <div class="radio-card-icon">1-5</div>
+            <div class="radio-card-label">1-5</div>
+          </div>
+          <div class="radio-card" onclick="selectRadioCard(this)">
+            <div class="radio-card-icon">6-20</div>
+            <div class="radio-card-label">6-20</div>
+          </div>
+          <div class="radio-card" onclick="selectRadioCard(this)">
+            <div class="radio-card-icon">21-50</div>
+            <div class="radio-card-label">21-50</div>
+          </div>
+          <div class="radio-card" onclick="selectRadioCard(this)">
+            <div class="radio-card-icon">50+</div>
+            <div class="radio-card-label">50+</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Principal objetivo</label>
+        <div class="radio-cards">
+          <div class="radio-card selected" onclick="selectRadioCard(this)">
+            <div class="radio-card-icon">💰</div>
+            <div class="radio-card-label">Vender mais</div>
+          </div>
+          <div class="radio-card" onclick="selectRadioCard(this)">
+            <div class="radio-card-icon">💬</div>
+            <div class="radio-card-label">Atender melhor</div>
+          </div>
+          <div class="radio-card" onclick="selectRadioCard(this)">
+            <div class="radio-card-icon">📊</div>
+            <div class="radio-card-label">Organizar pipeline</div>
+          </div>
+          <div class="radio-card" onclick="selectRadioCard(this)">
+            <div class="radio-card-icon">✨</div>
+            <div class="radio-card-label">Tudo isso</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button class="btn btn-ghost" onclick="prevStep()">
+          <i data-lucide="arrow-left" style="width:14px; height:14px;"></i>
+          Voltar
+        </button>
+        <button class="btn btn-primary" onclick="nextStep()">
+          Próximo
+          <i data-lucide="arrow-right" style="width:14px; height:14px;"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 3: Channels -->
+    <div class="step-content" id="step3">
+      <a class="card-skip" onclick="skipStep(4)">Pular por agora</a>
+      <h2 class="step-title">Por onde seus clientes falam com você?</h2>
+      <p class="step-description">Conecte os canais de comunicação que sua empresa usa hoje</p>
+
+      <div class="channels-grid">
+        <div class="channel-card selected" data-channel="whatsapp" onclick="toggleChannel(this)">
+          <div class="channel-icon">
+            <i data-lucide="message-circle" style="width:24px; height:24px;"></i>
+          </div>
+          <div class="channel-name">WhatsApp Business</div>
+          <div class="channel-desc">Conectado</div>
+          <button class="connect-btn" style="display:none;">Conectar agora</button>
+        </div>
+
+        <div class="channel-card" data-channel="instagram" onclick="toggleChannel(this)">
+          <div class="channel-icon">
+            <i data-lucide="instagram" style="width:24px; height:24px;"></i>
+          </div>
+          <div class="channel-name">Instagram</div>
+          <div class="channel-desc">Não conectado</div>
+          <button class="connect-btn">Conectar agora</button>
+        </div>
+
+        <div class="channel-card" data-channel="email" onclick="toggleChannel(this)">
+          <div class="channel-icon">
+            <i data-lucide="mail" style="width:24px; height:24px;"></i>
+          </div>
+          <div class="channel-name">Email</div>
+          <div class="channel-desc">Não conectado</div>
+          <button class="connect-btn">Conectar agora</button>
+        </div>
+
+        <div class="channel-card" data-channel="webchat" onclick="toggleChannel(this)">
+          <div class="channel-icon">
+            <i data-lucide="globe" style="width:24px; height:24px;"></i>
+          </div>
+          <div class="channel-name">Webchat</div>
+          <div class="channel-desc">Não conectado</div>
+          <button class="connect-btn">Conectar agora</button>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button class="btn btn-ghost" onclick="prevStep()">
+          <i data-lucide="arrow-left" style="width:14px; height:14px;"></i>
+          Voltar
+        </button>
+        <button class="btn btn-primary" onclick="nextStep()">
+          Próximo
+          <i data-lucide="arrow-right" style="width:14px; height:14px;"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 4: Team -->
+    <div class="step-content" id="step4">
+      <a class="card-skip" onclick="skipStep(5)">Pular</a>
+      <h2 class="step-title">Quem mais vai usar o Reativ-AI?</h2>
+      <p class="step-description">Convide sua equipe para começar a vender junto</p>
+
+      <div class="form-group">
+        <label class="form-label">Emails dos membros</label>
+        <div class="chips-container" id="chipsContainer" onclick="document.getElementById('emailInput').focus()">
+          <div class="email-chip">
+            marina@acmecorp.com
+            <button class="chip-remove" onclick="removeChip(this)">
+              <i data-lucide="x" style="width:10px; height:10px;"></i>
+            </button>
+          </div>
+          <div class="email-chip">
+            joao@acmecorp.com
+            <button class="chip-remove" onclick="removeChip(this)">
+              <i data-lucide="x" style="width:10px; height:10px;"></i>
+            </button>
+          </div>
+          <input type="email" class="chip-input" id="emailInput" placeholder="Digite um email..." onkeydown="handleEmailInput(event)">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Função padrão</label>
+        <div class="role-selector">
+          <button class="role-btn active" onclick="selectRole(this)">Admin</button>
+          <button class="role-btn" onclick="selectRole(this)">Membro</button>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button class="btn btn-ghost" onclick="prevStep()">
+          <i data-lucide="arrow-left" style="width:14px; height:14px;"></i>
+          Voltar
+        </button>
+        <button class="btn btn-primary" onclick="nextStep()">
+          Enviar convites
+          <i data-lucide="send" style="width:14px; height:14px;"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 5: AI Config -->
+    <div class="step-content" id="step5">
+      <h2 class="step-title">✨ Sua IA está pronta para te ajudar</h2>
+      <p class="step-description">Configure como a inteligência artificial vai potencializar suas vendas</p>
+
+      <div class="ai-toggle-card">
+        <div class="ai-toggle-info">
+          <div class="ai-toggle-icon">
+            <i data-lucide="target" style="width:16px; height:16px;"></i>
+          </div>
+          <div>
+            <div class="ai-toggle-label">
+              Lead Scoring
+              <span class="recommended-badge">Recomendado</span>
+            </div>
+            <div class="ai-toggle-desc">Pontuação automática de leads</div>
+          </div>
+        </div>
+        <div class="toggle-switch active" onclick="toggleSwitch(this)">
+          <div class="toggle-thumb"></div>
+        </div>
+      </div>
+
+      <div class="ai-toggle-card">
+        <div class="ai-toggle-info">
+          <div class="ai-toggle-icon">
+            <i data-lucide="smile" style="width:16px; height:16px;"></i>
+          </div>
+          <div>
+            <div class="ai-toggle-label">
+              Análise de sentimento
+              <span class="recommended-badge">Recomendado</span>
+            </div>
+            <div class="ai-toggle-desc">Detecta emoção nas mensagens</div>
+          </div>
+        </div>
+        <div class="toggle-switch active" onclick="toggleSwitch(this)">
+          <div class="toggle-thumb"></div>
+        </div>
+      </div>
+
+      <div class="ai-toggle-card">
+        <div class="ai-toggle-info">
+          <div class="ai-toggle-icon">
+            <i data-lucide="sparkle" style="width:16px; height:16px;"></i>
+          </div>
+          <div>
+            <div class="ai-toggle-label">
+              Copilot de mensagens
+              <span class="recommended-badge">Recomendado</span>
+            </div>
+            <div class="ai-toggle-desc">Sugestões de resposta com IA</div>
+          </div>
+        </div>
+        <div class="toggle-switch active" onclick="toggleSwitch(this)">
+          <div class="toggle-thumb"></div>
+        </div>
+      </div>
+
+      <div class="ai-toggle-card">
+        <div class="ai-toggle-info">
+          <div class="ai-toggle-icon">
+            <i data-lucide="zap" style="width:16px; height:16px;"></i>
+          </div>
+          <div>
+            <div class="ai-toggle-label">
+              Sugestões de próxima ação
+              <span class="recommended-badge">Recomendado</span>
+            </div>
+            <div class="ai-toggle-desc">IA sugere próximos passos</div>
+          </div>
+        </div>
+        <div class="toggle-switch active" onclick="toggleSwitch(this)">
+          <div class="toggle-thumb"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Orçamento mensal de IA</label>
+        <div class="slider-container">
+          <input type="range" class="slider" min="10" max="200" value="50" id="budgetSlider" oninput="updateBudget()">
+          <div class="slider-value" id="budgetValue">$50</div>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button class="btn btn-ghost" onclick="prevStep()">
+          <i data-lucide="arrow-left" style="width:14px; height:14px;"></i>
+          Voltar
+        </button>
+        <button class="btn btn-primary" style="padding:0.75rem 1.5rem;" onclick="finishOnboarding()">
+          <i data-lucide="check" style="width:16px; height:16px;"></i>
+          Finalizar configuração
+        </button>
+      </div>
+    </div>
+
+    <!-- Final State -->
+    <div class="step-content" id="stepFinal">
+      <div class="final-state">
+        <div class="final-icon">🎉</div>
+        <h2 class="final-title">Tudo pronto, Marina! 🎉</h2>
+        <p class="final-subtitle">Sua conta está configurada e a IA já está trabalhando para você</p>
+
+        <div class="quick-start-grid">
+          <div class="quick-start-card" onclick="alert('Importar contatos')">
+            <div class="quick-start-icon">
+              <i data-lucide="users" style="width:20px; height:20px;"></i>
+            </div>
+            <div class="quick-start-label">Importar contatos</div>
+          </div>
+          <div class="quick-start-card" onclick="alert('Criar primeiro negócio')">
+            <div class="quick-start-icon">
+              <i data-lucide="briefcase" style="width:20px; height:20px;"></i>
+            </div>
+            <div class="quick-start-label">Criar primeiro negócio</div>
+          </div>
+          <div class="quick-start-card" onclick="alert('Tour guiado')">
+            <div class="quick-start-icon">
+              <i data-lucide="play" style="width:20px; height:20px;"></i>
+            </div>
+            <div class="quick-start-label">Tour guiado (2 min)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti Container -->
+  <div class="confetti-container" id="confettiContainer"></div>
+
+  <script>
+    lucide.createIcons();
+
+    let currentStep = 1;
+    const totalSteps = 5;
+
+    function updateProgress() {
+      document.querySelectorAll('.progress-step').forEach(step => {
+        const stepNum = parseInt(step.dataset.step);
+        step.classList.remove('active', 'completed');
+
+        if (stepNum === currentStep) {
+          step.classList.add('active');
+        } else if (stepNum < currentStep) {
+          step.classList.add('completed');
+        }
+      });
+
+      // Update progress lines
+      document.querySelectorAll('.progress-line-fill').forEach((line, index) => {
+        if (currentStep > index + 1) {
+          line.style.width = '100%';
+        } else if (currentStep === index + 1) {
+          line.style.width = '50%';
+        } else {
+          line.style.width = '0%';
+        }
+      });
+    }
+
+    function showStep(stepNum) {
+      document.querySelectorAll('.step-content').forEach(s => s.classList.remove('active'));
+      const stepEl = document.getElementById('step' + stepNum);
+      if (stepEl) stepEl.classList.add('active');
+      currentStep = stepNum;
+      updateProgress();
+    }
+
+    function nextStep() {
+      if (currentStep < totalSteps) {
+        showStep(currentStep + 1);
+      } else {
+        finishOnboarding();
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 1) {
+        showStep(currentStep - 1);
+      }
+    }
+
+    function skipStep(toStep) {
+      if (toStep) {
+        showStep(toStep);
+      } else {
+        finishOnboarding();
+      }
+    }
+
+    function skipOnboarding() {
+      if (confirm('Tem certeza que deseja pular a configuração?')) {
+        finishOnboarding();
+      }
+    }
+
+    function finishOnboarding() {
+      showStep('Final');
+      // Remove progress bar
+      document.querySelector('.progress-container').style.display = 'none';
+      // Launch confetti
+      launchConfetti();
+    }
+
+    function launchConfetti() {
+      const container = document.getElementById('confettiContainer');
+      const colors = ['#3F3BFA', '#B8B6FA', '#49A978', '#DEB84D', '#D4442A'];
+
+      for (let i = 0; i < 100; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDuration = (Math.random() * 2 + 1) + 's';
+        confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+        confetti.style.width = (Math.random() * 8 + 6) + 'px';
+        confetti.style.height = (Math.random() * 8 + 6) + 'px';
+        container.appendChild(confetti);
+      }
+
+      // Clean up after animation
+      setTimeout(() => {
+        container.innerHTML = '';
+      }, 4000);
+    }
+
+    // Radio card selection
+    function selectRadioCard(card) {
+      card.parentElement.querySelectorAll('.radio-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    }
+
+    // Channel toggle
+    function toggleChannel(card) {
+      card.classList.toggle('selected');
+      const btn = card.querySelector('.connect-btn');
+      if (card.classList.contains('selected')) {
+        btn.style.display = 'none';
+        card.querySelector('.channel-desc').textContent = 'Conectado';
+      } else {
+        btn.style.display = 'inline-block';
+        card.querySelector('.channel-desc').textContent = 'Não conectado';
+      }
+    }
+
+    // Email chips
+    function handleEmailInput(e) {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        const input = e.target;
+        const email = input.value.trim().replace(/,$/, '');
+        if (email && email.includes('@')) {
+          const chip = document.createElement('div');
+          chip.className = 'email-chip';
+          chip.innerHTML = `
+            ${email}
+            <button class="chip-remove" onclick="removeChip(this)">
+              <i data-lucide="x" style="width:10px; height:10px;"></i>
+            </button>
+          `;
+          input.parentElement.insertBefore(chip, input);
+          input.value = '';
+          lucide.createIcons();
+        }
+      }
+    }
+
+    function removeChip(btn) {
+      btn.parentElement.remove();
+    }
+
+    // Role selector
+    function selectRole(btn) {
+      btn.parentElement.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // Toggle switch
+    function toggleSwitch(el) {
+      el.classList.toggle('active');
+    }
+
+    // Budget slider
+    function updateBudget() {
+      const slider = document.getElementById('budgetSlider');
+      const value = document.getElementById('budgetValue');
+      value.textContent = '$' + slider.value;
+    }
+
+    // Init
+    updateProgress();
+  </script>
+</body>
+</html>

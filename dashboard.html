@@ -1,0 +1,959 @@
+
+<!doctype html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reativ CRM - Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --radius: 0.625rem;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --bg: oklch(1 0 0);
+      --fg: oklch(0.129 0.042 264.695);
+      --surface: oklch(0.968 0.007 247.896);
+      --border: oklch(0.929 0.013 255.508);
+      --accent: oklch(0.208 0.042 265.755);
+      --accent-ring: oklch(0.704 0.04 256.788);
+      --input-bg: oklch(1 0 0);
+      --card-bg: oklch(1 0 0);
+      --muted-text: oklch(0.5 0.02 250);
+      --sidebar-bg: oklch(0.984 0.003 247.858);
+      --green: oklch(0.6 0.2 145);
+      --red: oklch(0.577 0.245 27.325);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(0.129 0.042 264.695);
+        --fg: oklch(0.984 0.003 247.858);
+        --surface: oklch(0.279 0.041 260.031);
+        --border: oklch(0.485 0.041 260.031);
+        --accent: oklch(0.704 0.04 256.788);
+        --accent-ring: oklch(0.704 0.04 256.788);
+        --input-bg: oklch(0.279 0.041 260.031);
+        --card-bg: oklch(0.279 0.041 260.031);
+        --muted-text: oklch(0.7 0.02 250);
+        --sidebar-bg: oklch(0.15 0.042 264.695);
+      }
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--fg);
+      min-height:100vh;
+      transition: background 0.2s, color 0.2s;
+      display:flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width:240px;
+      min-height:100vh;
+      background:var(--sidebar-bg);
+      border-right:1px solid var(--border);
+      padding:1.5rem 1rem;
+      display:flex;
+      flex-direction:column;
+      transition: width 0.2s;
+      flex-shrink:0;
+    }
+
+    .sidebar.collapsed { width:68px; }
+
+    .sidebar-logo {
+      font-weight:600;
+      font-size:1.125rem;
+      color:var(--accent);
+      margin-bottom:2rem;
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+      padding:0 0.5rem;
+      white-space:nowrap;
+      overflow:hidden;
+    }
+
+    .sidebar.collapsed .sidebar-logo span { display:none; }
+
+    .sidebar-nav { flex:1; }
+
+    .nav-item {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      padding:0.625rem 0.75rem;
+      border-radius:var(--radius);
+      color:var(--fg);
+      text-decoration:none;
+      font-size:0.875rem;
+      margin-bottom:0.25rem;
+      transition: background 0.15s;
+      white-space:nowrap;
+    }
+
+    .nav-item:hover { background:var(--surface); }
+    .nav-item.active { background:var(--accent); color:white; }
+
+    .nav-item i { flex-shrink:0; }
+
+    .nav-badge {
+      margin-left:auto;
+      background:var(--accent);
+      color:white;
+      font-size:0.6875rem;
+      font-weight:600;
+      padding:0.125rem 0.5rem;
+      border-radius:1rem;
+      min-width:1.25rem;
+      text-align:center;
+    }
+
+    .sidebar.collapsed .nav-badge { display:none; }
+    .sidebar.collapsed .nav-item span { display:none; }
+
+    .sidebar-footer {
+      padding-top:1rem;
+      border-top:1px solid var(--border);
+      margin-top:auto;
+    }
+
+    .collapse-btn {
+      background:none;
+      border:none;
+      cursor:pointer;
+      color:var(--muted-text);
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      padding:0.625rem 0.75rem;
+      font-size:0.875rem;
+      width:100%;
+      border-radius:var(--radius);
+    }
+
+    .collapse-btn:hover { background:var(--surface); }
+    .sidebar.collapsed .collapse-btn span { display:none; }
+
+    /* Main content */
+    .main-wrapper {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    /* Top bar */
+    .topbar {
+      padding:1.5rem 2rem;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      background:var(--bg);
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+
+    .welcome-heading {
+      font-size:1.5rem;
+      font-weight:600;
+      line-height:1.3;
+    }
+
+    .welcome-sub {
+      font-size:0.875rem;
+      color:var(--muted-text);
+      margin-top:0.25rem;
+    }
+
+    .topbar-actions {
+      display:flex;
+      gap:0.75rem;
+      align-items:center;
+    }
+
+    .topbar-btn {
+      padding:0.5rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--bg);
+      color:var(--fg);
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      transition: border-color 0.2s;
+    }
+
+    .topbar-btn:hover { border-color:var(--accent); }
+
+    .avatar-sm {
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.75rem;
+      font-weight:500;
+    }
+
+    /* Content area */
+    .content {
+      padding:2rem;
+      flex:1;
+      overflow-y:auto;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:1.5rem;
+      margin-bottom:2rem;
+    }
+
+    .kpi-card {
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:1.25rem;
+      transition: border-color 0.2s;
+    }
+
+    .kpi-card:hover { border-color:var(--accent); }
+
+    .kpi-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:0.75rem;
+    }
+
+    .kpi-label {
+      font-size:0.75rem;
+      color:var(--muted-text);
+      font-weight:500;
+    }
+
+    .kpi-icon {
+      width:32px;
+      height:32px;
+      border-radius:var(--radius);
+      background:var(--surface);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--accent);
+    }
+
+    .kpi-value {
+      font-size:1.5rem;
+      font-weight:600;
+      line-height:1.2;
+    }
+
+    .kpi-change {
+      display:flex;
+      align-items:center;
+      gap:0.25rem;
+      font-size:0.75rem;
+      margin-top:0.5rem;
+    }
+
+    .kpi-change.positive { color:var(--green); }
+    .kpi-change.negative { color:var(--red); }
+
+    /* AI Suggestions */
+    .section-title {
+      font-size:1.125rem;
+      font-weight:600;
+      margin-bottom:1rem;
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+    }
+
+    .suggestions-scroll {
+      display:flex;
+      gap:1rem;
+      overflow-x:auto;
+      padding-bottom:1rem;
+      margin-bottom:2rem;
+      scroll-snap-type:x mandatory;
+    }
+
+    .suggestions-scroll::-webkit-scrollbar { height:4px; }
+    .suggestions-scroll::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+    .suggestion-card {
+      min-width:300px;
+      max-width:320px;
+      background:var(--card-bg);
+      border:2px solid transparent;
+      border-radius:var(--radius);
+      padding:1.25rem;
+      scroll-snap-align:start;
+      position:relative;
+      overflow:hidden;
+      flex-shrink:0;
+    }
+
+    .suggestion-card::before {
+      content:'';
+      position:absolute;
+      top:0; left:0; right:0;
+      height:3px;
+      background:linear-gradient(90deg, var(--accent), oklch(0.5 0.2 300), var(--accent-ring));
+    }
+
+    .suggestion-type {
+      display:inline-flex;
+      align-items:center;
+      gap:0.375rem;
+      font-size:0.6875rem;
+      font-weight:500;
+      color:var(--accent);
+      background:var(--surface);
+      padding:0.25rem 0.5rem;
+      border-radius:1rem;
+      margin-bottom:0.75rem;
+    }
+
+    .suggestion-contact {
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+      margin-bottom:0.75rem;
+    }
+
+    .suggestion-avatar {
+      width:28px;
+      height:28px;
+      border-radius:50%;
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.625rem;
+      font-weight:500;
+    }
+
+    .suggestion-name {
+      font-size:0.875rem;
+      font-weight:500;
+    }
+
+    .suggestion-reason {
+      font-size:0.75rem;
+      color:var(--muted-text);
+      line-height:1.4;
+      margin-bottom:1rem;
+    }
+
+    .suggestion-actions {
+      display:flex;
+      gap:0.5rem;
+    }
+
+    .btn-sm {
+      padding:0.375rem 0.75rem;
+      border-radius:var(--radius);
+      font-size:0.75rem;
+      font-weight:500;
+      cursor:pointer;
+      border:1px solid transparent;
+      font-family:var(--font-body);
+      transition: opacity 0.2s;
+    }
+
+    .btn-sm-primary {
+      background:var(--accent);
+      color:white;
+      border-color:var(--accent);
+    }
+
+    .btn-sm-ghost {
+      background:transparent;
+      color:var(--fg);
+      border-color:var(--border);
+    }
+
+    .btn-sm:hover { opacity:0.9; }
+
+    /* Pipeline */
+    .pipeline-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:1rem;
+    }
+
+    .filter-btn {
+      padding:0.375rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--bg);
+      color:var(--fg);
+      font-size:0.75rem;
+      cursor:pointer;
+      font-family:var(--font-body);
+    }
+
+    .filter-btn.active { background:var(--accent); color:white; border-color:var(--accent); }
+
+    .pipeline-kanban {
+      display:grid;
+      grid-template-columns:repeat(5, 1fr);
+      gap:1rem;
+      margin-bottom:2rem;
+    }
+
+    .pipeline-stage {
+      background:var(--surface);
+      border-radius:var(--radius);
+      padding:1rem;
+      min-height:120px;
+    }
+
+    .stage-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:0.75rem;
+    }
+
+    .stage-name {
+      font-size:0.75rem;
+      font-weight:600;
+      color:var(--muted-text);
+      text-transform:uppercase;
+      letter-spacing:0.05em;
+    }
+
+    .stage-count {
+      font-size:0.6875rem;
+      color:var(--muted-text);
+      background:var(--bg);
+      padding:0.125rem 0.5rem;
+      border-radius:1rem;
+    }
+
+    .stage-value {
+      font-size:0.875rem;
+      font-weight:600;
+      color:var(--fg);
+    }
+
+    /* Activity Feed */
+    .content-grid {
+      display:grid;
+      grid-template-columns:1fr 300px;
+      gap:2rem;
+    }
+
+    .activity-list {
+      display:flex;
+      flex-direction:column;
+      gap:0.75rem;
+    }
+
+    .activity-item {
+      display:flex;
+      gap:0.75rem;
+      padding:0.75rem;
+      border-radius:var(--radius);
+      transition: background 0.15s;
+    }
+
+    .activity-item:hover { background:var(--surface); }
+
+    .activity-avatar {
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.625rem;
+      font-weight:500;
+      flex-shrink:0;
+    }
+
+    .activity-content { flex:1; }
+
+    .activity-text {
+      font-size:0.875rem;
+      line-height:1.4;
+    }
+
+    .activity-text strong { font-weight:500; }
+
+    .activity-time {
+      font-size:0.75rem;
+      color:var(--muted-text);
+      margin-top:0.25rem;
+    }
+
+    /* Tasks Widget */
+    .widget {
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:1.25rem;
+    }
+
+    .widget-title {
+      font-size:0.875rem;
+      font-weight:600;
+      margin-bottom:1rem;
+    }
+
+    .task-list {
+      display:flex;
+      flex-direction:column;
+      gap:0.5rem;
+    }
+
+    .task-item {
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+      padding:0.5rem;
+      border-radius:6px;
+      transition: background 0.15s;
+    }
+
+    .task-item:hover { background:var(--surface); }
+
+    .task-checkbox {
+      width:16px;
+      height:16px;
+      border:1.5px solid var(--border);
+      border-radius:4px;
+      cursor:pointer;
+      flex-shrink:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .task-checkbox.checked {
+      background:var(--accent);
+      border-color:var(--accent);
+    }
+
+    .task-checkbox.checked::after {
+      content:'';
+      width:8px;
+      height:8px;
+      background:white;
+      border-radius:2px;
+    }
+
+    .task-label {
+      font-size:0.75rem;
+      flex:1;
+    }
+
+    .task-label.done { text-decoration:line-through; color:var(--muted-text); }
+
+    @media (max-width:1024px) {
+      .kpi-grid { grid-template-columns:repeat(2, 1fr); }
+      .pipeline-kanban { grid-template-columns:repeat(3, 1fr); }
+      .content-grid { grid-template-columns:1fr; }
+    }
+
+    @media (max-width:768px) {
+      .sidebar { display:none; }
+      .kpi-grid { grid-template-columns:1fr; }
+      .pipeline-kanban { grid-template-columns:1fr; }
+      .content { padding:1rem; }
+      .topbar { padding:1rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <i data-lucide="zap" style="width:20px; height:20px;"></i>
+      <span>Reativ CRM</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active">
+        <i data-lucide="inbox" style="width:18px; height:18px;"></i>
+        <span>Inbox</span>
+        <span class="nav-badge">12</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i data-lucide="users" style="width:18px; height:18px;"></i>
+        <span>Contatos</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i data-lucide="briefcase" style="width:18px; height:18px;"></i>
+        <span>Negócios</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i data-lucide="zap" style="width:18px; height:18px;"></i>
+        <span>Automações</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i data-lucide="book-open" style="width:18px; height:18px;"></i>
+        <span>Base de Conhecimento</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i data-lucide="bar-chart-3" style="width:18px; height:18px;"></i>
+        <span>Insights</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i data-lucide="settings" style="width:18px; height:18px;"></i>
+        <span>Configurações</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="collapse-btn" id="collapseBtn">
+        <i data-lucide="panel-left" style="width:18px; height:18px;"></i>
+        <span>Recolher</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main-wrapper">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div>
+        <h1 class="welcome-heading">Olá, Marina ☀️</h1>
+        <p class="welcome-sub">Aqui está o resumo do seu dia</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="topbar-btn">
+          <i data-lucide="search" style="width:16px; height:16px;"></i>
+        </button>
+        <button class="topbar-btn">
+          <i data-lucide="bell" style="width:16px; height:16px;"></i>
+        </button>
+        <div class="avatar-sm">MS</div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="content">
+      <!-- KPI Cards -->
+      <section style="margin-bottom:2rem;">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Conversas abertas</span>
+              <div class="kpi-icon">
+                <i data-lucide="message-circle" style="width:16px; height:16px;"></i>
+              </div>
+            </div>
+            <div class="kpi-value">23</div>
+            <div class="kpi-change positive">
+              <i data-lucide="trending-up" style="width:12px; height:12px;"></i>
+              +12% vs ontem
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Negócios em andamento</span>
+              <div class="kpi-icon">
+                <i data-lucide="dollar-sign" style="width:16px; height:16px;"></i>
+              </div>
+            </div>
+            <div class="kpi-value">R$ 145.300</div>
+            <div class="kpi-change positive">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M1 8L3 6L5 7L11 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M9 1H11V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              +8% esta semana
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Lead score médio</span>
+              <div class="kpi-icon">
+                <i data-lucide="sparkle" style="width:16px; height:16px;"></i>
+              </div>
+            </div>
+            <div class="kpi-value">72</div>
+            <div class="kpi-change positive">
+              <i data-lucide="trending-up" style="width:12px; height:12px;"></i>
+              +5 pts
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Taxa de resposta</span>
+              <div class="kpi-icon">
+                <i data-lucide="check-circle" style="width:16px; height:16px;"></i>
+              </div>
+            </div>
+            <div class="kpi-value">94%</div>
+            <div class="kpi-change positive">
+              <i data-lucide="arrow-up-right" style="width:12px; height:12px;"></i>
+              +2% vs média
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Suggestions -->
+      <section style="margin-bottom:2rem;">
+        <h2 class="section-title">
+          <i data-lucide="sparkle" style="width:18px; height:18px; color:var(--accent);"></i>
+          Sugestões da IA para hoje
+        </h2>
+        <div class="suggestions-scroll">
+          <div class="suggestion-card">
+            <div class="suggestion-type">
+              <i data-lucide="alert-triangle" style="width:12px; height:12px;"></i>
+              Follow-up urgente
+            </div>
+            <div class="suggestion-contact">
+              <div class="suggestion-avatar">JS</div>
+              <div>
+                <div class="suggestion-name">João Silva</div>
+                <div style="font-size:0.6875rem; color:var(--muted-text);">Acme Corp</div>
+              </div>
+            </div>
+            <div class="suggestion-reason">Lead com score 85 não respondeu há 3 dias. Recomendo contato imediato com proposta comercial.</div>
+            <div class="suggestion-actions">
+              <button class="btn-sm btn-sm-primary">Agir agora</button>
+              <button class="btn-sm btn-sm-ghost">Dispensar</button>
+            </div>
+          </div>
+
+          <div class="suggestion-card">
+            <div class="suggestion-type">
+              <i data-lucide="flame" style="width:12px; height:12px;"></i>
+              Oportunidade quente
+            </div>
+            <div class="suggestion-contact">
+              <div class="suggestion-avatar">AM</div>
+              <div>
+                <div class="suggestion-name">Ana Maria</div>
+                <div style="font-size:0.6875rem; color:var(--muted-text);">TechStart</div>
+              </div>
+            </div>
+            <div class="suggestion-reason">Interesse alto demonstrado em demo. Lead score subiu para 92 após interação no WhatsApp.</div>
+            <div class="suggestion-actions">
+              <button class="btn-sm btn-sm-primary">Agir agora</button>
+              <button class="btn-sm btn-sm-ghost">Dispensar</button>
+            </div>
+          </div>
+
+          <div class="suggestion-card">
+            <div class="suggestion-type">
+              <i data-lucide="file-text" style="width:12px; height:12px;"></i>
+              Proposta pendente
+            </div>
+            <div class="suggestion-contact">
+              <div class="suggestion-avatar">PL</div>
+              <div>
+                <div class="suggestion-name">Pedro Lima</div>
+                <div style="font-size:0.6875rem; color:var(--muted-text);">Inova Ltda</div>
+              </div>
+            </div>
+            <div class="suggestion-reason">Proposta enviada há 5 dias aguardando resposta. IA sugere ligação de acompanhamento.</div>
+            <div class="suggestion-actions">
+              <button class="btn-sm btn-sm-primary">Agir agora</button>
+              <button class="btn-sm btn-sm-ghost">Dispensar</button>
+            </div>
+          </div>
+
+          <div class="suggestion-card">
+            <div class="suggestion-type">
+              <i data-lucide="trending-up" style="width:12px; height:12px;"></i>
+              Lead qualificado
+            </div>
+            <div class="suggestion-contact">
+              <div class="suggestion-avatar">RC</div>
+              <div>
+                <div class="suggestion-name">Ricardo Costa</div>
+                <div style="font-size:0.6875rem; color:var(--muted-text);">GrowB2B</div>
+              </div>
+            </div>
+            <div class="suggestion-reason">Novo lead com perfil ideal. IA identificou necessidade de solução de CRM integrada.</div>
+            <div class="suggestion-actions">
+              <button class="btn-sm btn-sm-primary">Agir agora</button>
+              <button class="btn-sm btn-sm-ghost">Dispensar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pipeline -->
+      <section style="margin-bottom:2rem;">
+        <div class="pipeline-header">
+          <h2 class="section-title" style="margin-bottom:0;">
+            <i data-lucide="git-branch" style="width:18px; height:18px;"></i>
+            Pipeline
+          </h2>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="filter-btn active">Todos</button>
+            <button class="filter-btn">Este mês</button>
+            <button class="filter-btn">Por valor</button>
+          </div>
+        </div>
+        <div class="pipeline-kanban">
+          <div class="pipeline-stage">
+            <div class="stage-header">
+              <span class="stage-name">Novo</span>
+              <span class="stage-count">8</span>
+            </div>
+            <div class="stage-value">R$ 45.200</div>
+          </div>
+          <div class="pipeline-stage">
+            <div class="stage-header">
+              <span class="stage-name">Qualificado</span>
+              <span class="stage-count">5</span>
+            </div>
+            <div class="stage-value">R$ 38.100</div>
+          </div>
+          <div class="pipeline-stage">
+            <div class="stage-header">
+              <span class="stage-name">Proposta</span>
+              <span class="stage-count">4</span>
+            </div>
+            <div class="stage-value">R$ 32.000</div>
+          </div>
+          <div class="pipeline-stage">
+            <div class="stage-header">
+              <span class="stage-name">Negociação</span>
+              <span class="stage-count">3</span>
+            </div>
+            <div class="stage-value">R$ 22.000</div>
+          </div>
+          <div class="pipeline-stage">
+            <div class="stage-header">
+              <span class="stage-name">Fechado</span>
+              <span class="stage-count">12</span>
+            </div>
+            <div class="stage-value">R$ 98.000</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Activity + Tasks -->
+      <section class="content-grid">
+        <div>
+          <h2 class="section-title">
+            <i data-lucide="activity" style="width:18px; height:18px;"></i>
+            Atividade recente
+          </h2>
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-avatar">MA</div>
+              <div class="activity-content">
+                <div class="activity-text"><strong>Maria</strong> respondeu uma mensagem de @ContatoX</div>
+                <div class="activity-time">2 min atrás</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-avatar" style="background:linear-gradient(135deg, var(--accent), oklch(0.5 0.2 300));">
+                <i data-lucide="sparkle" style="width:12px; height:12px; color:white;"></i>
+              </div>
+              <div class="activity-content">
+                <div class="activity-text">IA marcou @ContatoY como <strong>lead quente</strong></div>
+                <div class="activity-time">15 min atrás</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-avatar">MS</div>
+              <div class="activity-content">
+                <div class="activity-text">Negócio movido para <strong>Proposta</strong></div>
+                <div class="activity-time">1h atrás</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-avatar">JS</div>
+              <div class="activity-content">
+                <div class="activity-text"><strong>João Silva</strong> agendou demo para próxima terça</div>
+                <div class="activity-time">2h atrás</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-avatar">
+                <i data-lucide="bot" style="width:14px; height:14px;"></i>
+              </div>
+              <div class="activity-content">
+                <div class="activity-text">IA gerou resumo de conversa com @ContatoZ</div>
+                <div class="activity-time">3h atrás</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tasks Widget -->
+        <div>
+          <div class="widget">
+            <h3 class="widget-title">
+              <i data-lucide="check-square" style="width:16px; height:16px; vertical-align:middle; margin-right:0.375rem;"></i>
+              Próximas tarefas
+            </h3>
+            <div class="task-list">
+              <div class="task-item">
+                <div class="task-checkbox" onclick="this.classList.toggle('checked')"></div>
+                <span class="task-label">Ligar para João Silva</span>
+              </div>
+              <div class="task-item">
+                <div class="task-checkbox" onclick="this.classList.toggle('checked')"></div>
+                <span class="task-label">Enviar proposta TechStart</span>
+              </div>
+              <div class="task-item">
+                <div class="task-checkbox checked" onclick="this.classList.toggle('checked')"></div>
+                <span class="task-label done">Follow-up Ana Maria</span>
+              </div>
+              <div class="task-item">
+                <div class="task-checkbox" onclick="this.classList.toggle('checked')"></div>
+                <span class="task-label">Revisar relatório mensal</span>
+              </div>
+              <div class="task-item">
+                <div class="task-checkbox" onclick="this.classList.toggle('checked')"></div>
+                <span class="task-label">Configurar automação Inbox</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    const collapseBtn = document.getElementById('collapseBtn');
+    const sidebar = document.getElementById('sidebar');
+
+    collapseBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+      const icon = collapseBtn.querySelector('i');
+      const isCollapsed = sidebar.classList.contains('collapsed');
+      icon.setAttribute('data-lucide', isCollapsed ? 'panel-right' : 'panel-left');
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1198 @@
+
+<!doctype html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reativ CRM - Notificações</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --radius: 0.625rem;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --bg: oklch(1 0 0);
+      --fg: oklch(0.129 0.042 264.695);
+      --surface: oklch(0.968 0.007 247.896);
+      --border: oklch(0.929 0.013 255.508);
+      --accent: oklch(0.208 0.042 265.755);
+      --accent-ring: oklch(0.704 0.04 256.788);
+      --input-bg: oklch(1 0 0);
+      --card-bg: oklch(1 0 0);
+      --muted-text: oklch(0.5 0.02 250);
+      --sidebar-bg: oklch(0.984 0.003 247.858);
+      --green: oklch(0.6 0.2 145);
+      --red: oklch(0.577 0.245 27.325);
+      --yellow: oklch(0.8 0.15 85);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(0.129 0.042 264.695);
+        --fg: oklch(0.984 0.003 247.858);
+        --surface: oklch(0.279 0.041 260.031);
+        --border: oklch(0.485 0.041 260.031);
+        --accent: oklch(0.704 0.04 256.788);
+        --accent-ring: oklch(0.704 0.04 256.788);
+        --input-bg: oklch(0.279 0.041 260.031);
+        --card-bg: oklch(0.279 0.041 260.031);
+        --muted-text: oklch(0.7 0.02 250);
+        --sidebar-bg: oklch(0.15 0.042 264.695);
+      }
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--fg);
+      min-height:100vh;
+      transition: background 0.2s, color 0.2s;
+      display:flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width:68px;
+      min-height:100vh;
+      background:var(--sidebar-bg);
+      border-right:1px solid var(--border);
+      padding:1rem 0.5rem;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      flex-shrink:0;
+    }
+
+    .sidebar-logo {
+      width:36px;
+      height:36px;
+      border-radius:var(--radius);
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.875rem;
+      font-weight:600;
+      margin-bottom:1.5rem;
+    }
+
+    .sidebar-item {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:0.25rem;
+      padding:0.5rem;
+      border-radius:var(--radius);
+      color:var(--muted-text);
+      text-decoration:none;
+      font-size:0.625rem;
+      margin-bottom:0.25rem;
+      transition: background 0.15s;
+      position:relative;
+      width:100%;
+    }
+
+    .sidebar-item:hover { background:var(--surface); color:var(--fg); }
+    .sidebar-item.active { background:var(--accent); color:white; }
+
+    .sidebar-badge {
+      position:absolute;
+      top:4px;
+      right:8px;
+      background:var(--red);
+      color:white;
+      font-size:0.5rem;
+      font-weight:600;
+      padding:0.0625rem 0.25rem;
+      border-radius:0.5rem;
+      min-width:0.875rem;
+      text-align:center;
+    }
+
+    .sidebar-footer {
+      padding-top:1rem;
+      border-top:1px solid var(--border);
+      width:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:0.5rem;
+      margin-top:auto;
+    }
+
+    .sidebar-avatar {
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      background:var(--accent);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.625rem;
+      font-weight:500;
+    }
+
+    /* Main wrapper */
+    .main-wrapper {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    /* Top bar */
+    .topbar {
+      padding:1.25rem 2rem;
+      border-bottom:1px solid var(--border);
+      background:var(--bg);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-shrink:0;
+    }
+
+    .page-title {
+      font-size:1.5rem;
+      font-weight:600;
+    }
+
+    .topbar-actions {
+      display:flex;
+      gap:0.75rem;
+      align-items:center;
+    }
+
+    .bell-container {
+      position:relative;
+    }
+
+    .bell-btn {
+      width:36px;
+      height:36px;
+      border-radius:var(--radius);
+      border:1px solid var(--border);
+      background:var(--bg);
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--fg);
+      transition: border-color 0.15s;
+      position:relative;
+    }
+
+    .bell-btn:hover { border-color:var(--accent); }
+    .bell-btn.active { border-color:var(--accent); background:var(--surface); }
+
+    .bell-badge {
+      position:absolute;
+      top:-2px;
+      right:-2px;
+      background:var(--red);
+      color:white;
+      font-size:0.5rem;
+      font-weight:600;
+      width:16px;
+      height:16px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    /* Notification Dropdown */
+    .notification-dropdown {
+      position:absolute;
+      top:calc(100% + 0.5rem);
+      right:0;
+      width:380px;
+      max-height:480px;
+      background:var(--bg);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:0 4px 16px rgba(0,0,0,0.1);
+      z-index:100;
+      display:none;
+      overflow:hidden;
+      flex-direction:column;
+    }
+
+    .notification-dropdown.open { display:flex; }
+
+    .dropdown-header {
+      padding:1rem 1.25rem;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .dropdown-title {
+      font-size:0.875rem;
+      font-weight:600;
+    }
+
+    .mark-all-read {
+      font-size:0.75rem;
+      color:var(--accent);
+      cursor:pointer;
+      background:none;
+      border:none;
+      font-family:var(--font-body);
+    }
+
+    .mark-all-read:hover { text-decoration:underline; }
+
+    .notifications-list {
+      flex:1;
+      overflow-y:auto;
+    }
+
+    .notification-group-label {
+      padding:0.5rem 1.25rem;
+      font-size:0.6875rem;
+      font-weight:600;
+      text-transform:uppercase;
+      letter-spacing:0.05em;
+      color:var(--muted-text);
+      background:var(--surface);
+    }
+
+    .notification-item {
+      padding:0.75rem 1.25rem;
+      display:flex;
+      gap:0.75rem;
+      transition: background 0.15s;
+      cursor:pointer;
+      border-bottom:1px solid var(--border);
+    }
+
+    .notification-item:last-child { border-bottom:none; }
+    .notification-item:hover { background:var(--surface); }
+    .notification-item.unread { background:oklch(0.208 0.042 265.755 / 0.03); }
+
+    .notif-icon {
+      width:32px;
+      height:32px;
+      border-radius:var(--radius);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+    }
+
+    .notif-icon.ai { background:linear-gradient(135deg, var(--accent), oklch(0.5 0.2 300)); color:white; }
+    .notif-icon.success { background:oklch(0.95 0.05 145); color:var(--green); }
+    .notif-icon.warning { background:oklch(0.95 0.05 65); color:var(--yellow); }
+    .notif-icon.error { background:oklch(0.95 0.05 25); color:var(--red); }
+    .notif-icon.info { background:var(--surface); color:var(--accent); }
+
+    .notif-content { flex:1; min-width:0; }
+
+    .notif-text {
+      font-size:0.875rem;
+      line-height:1.4;
+      margin-bottom:0.25rem;
+    }
+
+    .notif-text strong { font-weight:500; }
+
+    .notif-time {
+      font-size:0.6875rem;
+      color:var(--muted-text);
+    }
+
+    .notif-unread-dot {
+      width:6px;
+      height:6px;
+      border-radius:50%;
+      background:var(--accent);
+      flex-shrink:0;
+      margin-top:0.375rem;
+    }
+
+    .dropdown-footer {
+      padding:0.75rem 1.25rem;
+      border-top:1px solid var(--border);
+      text-align:center;
+    }
+
+    .view-all-link {
+      font-size:0.75rem;
+      color:var(--accent);
+      text-decoration:none;
+    }
+
+    .view-all-link:hover { text-decoration:underline; }
+
+    /* Content */
+    .content {
+      flex:1;
+      padding:2rem;
+      overflow-y:auto;
+    }
+
+    .section {
+      margin-bottom:2.5rem;
+    }
+
+    .section-title {
+      font-size:1.125rem;
+      font-weight:600;
+      margin-bottom:1rem;
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+    }
+
+    .section-title i { color:var(--accent); }
+
+    /* Toast Notifications */
+    .toast-container {
+      position:fixed;
+      top:1rem;
+      right:1rem;
+      display:flex;
+      flex-direction:column;
+      gap:0.5rem;
+      z-index:200;
+      pointer-events:none;
+    }
+
+    .toast {
+      padding:0.875rem 1.25rem;
+      border-radius:var(--radius);
+      background:var(--bg);
+      border:1px solid var(--border);
+      box-shadow:0 4px 12px rgba(0,0,0,0.1);
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      min-width:320px;
+      max-width:420px;
+      pointer-events:auto;
+      animation: slideIn 0.3s ease;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .toast.hiding {
+      opacity:0;
+      transform:translateX(100%);
+    }
+
+    @keyframes slideIn {
+      from { opacity:0; transform:translateX(100%); }
+      to { opacity:1; transform:translateX(0); }
+    }
+
+    .toast-icon {
+      width:28px;
+      height:28px;
+      border-radius:6px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+    }
+
+    .toast-icon.success { background:oklch(0.95 0.05 145); color:var(--green); }
+    .toast-icon.error { background:oklch(0.95 0.05 25); color:var(--red); }
+    .toast-icon.info { background:oklch(0.95 0.05 250); color:var(--accent); }
+    .toast-icon.ai {
+      background:linear-gradient(135deg, var(--accent), oklch(0.5 0.2 300));
+      color:white;
+    }
+
+    .toast-content { flex:1; min-width:0; }
+
+    .toast-title {
+      font-size:0.875rem;
+      font-weight:500;
+      margin-bottom:0.125rem;
+    }
+
+    .toast-message {
+      font-size:0.75rem;
+      color:var(--muted-text);
+      line-height:1.4;
+    }
+
+    .toast-close {
+      background:none;
+      border:none;
+      cursor:pointer;
+      color:var(--muted-text);
+      padding:0.25rem;
+      flex-shrink:0;
+      transition: color 0.15s;
+    }
+
+    .toast-close:hover { color:var(--fg); }
+
+    /* Demo Buttons */
+    .demo-grid {
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:0.75rem;
+      margin-bottom:1.5rem;
+    }
+
+    .demo-btn {
+      padding:0.625rem 1rem;
+      border-radius:var(--radius);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      font-weight:500;
+      cursor:pointer;
+      transition: all 0.15s;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:0.375rem;
+    }
+
+    .demo-btn.success { background:oklch(0.95 0.05 145); color:var(--green); border:1px solid var(--green); }
+    .demo-btn.error { background:oklch(0.95 0.05 25); color:var(--red); border:1px solid var(--red); }
+    .demo-btn.info { background:oklch(0.95 0.05 250); color:var(--accent); border:1px solid var(--accent); }
+    .demo-btn.ai {
+      background:linear-gradient(135deg, oklch(0.208 0.042 265.755 / 0.1), oklch(0.5 0.2 300 / 0.1));
+      color:var(--accent);
+      border:1px solid var(--accent);
+    }
+
+    .demo-btn:hover { opacity:0.8; }
+
+    /* Banners */
+    .banner {
+      padding:1rem 1.25rem;
+      border-radius:var(--radius);
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      margin-bottom:1rem;
+    }
+
+    .banner-info {
+      background:oklch(0.95 0.05 250);
+      border:1px solid var(--accent);
+      color:var(--accent);
+    }
+
+    .banner-success {
+      background:oklch(0.95 0.05 145);
+      border:1px solid var(--green);
+      color:var(--green);
+    }
+
+    .banner-warning {
+      background:oklch(0.95 0.05 85);
+      border:1px solid var(--yellow);
+      color:var(--yellow);
+    }
+
+    .banner-ai {
+      background:linear-gradient(135deg, oklch(0.208 0.042 265.755 / 0.05), oklch(0.5 0.2 300 / 0.05));
+      border:1px solid var(--accent);
+      color:var(--fg);
+    }
+
+    .banner-icon {
+      width:28px;
+      height:28px;
+      border-radius:6px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+    }
+
+    .banner-info .banner-icon { background:var(--accent); color:white; }
+    .banner-success .banner-icon { background:var(--green); color:white; }
+    .banner-warning .banner-icon { background:var(--yellow); color:var(--fg); }
+    .banner-ai .banner-icon { background:linear-gradient(135deg, var(--accent), oklch(0.5 0.2 300)); color:white; }
+
+    .banner-content { flex:1; min-width:0; }
+
+    .banner-title {
+      font-size:0.875rem;
+      font-weight:600;
+      margin-bottom:0.125rem;
+    }
+
+    .banner-message {
+      font-size:0.75rem;
+      opacity:0.8;
+      line-height:1.4;
+    }
+
+    .banner-actions {
+      display:flex;
+      gap:0.5rem;
+      flex-shrink:0;
+    }
+
+    .banner-btn {
+      padding:0.375rem 0.75rem;
+      border-radius:6px;
+      font-family:var(--font-body);
+      font-size:0.6875rem;
+      font-weight:500;
+      cursor:pointer;
+      transition: opacity 0.15s;
+    }
+
+    .banner-btn-primary {
+      background:var(--accent);
+      color:white;
+      border:none;
+    }
+
+    .banner-btn-ghost {
+      background:transparent;
+      border:1px solid currentColor;
+      color:inherit;
+    }
+
+    .banner-close {
+      background:none;
+      border:none;
+      cursor:pointer;
+      opacity:0.6;
+      padding:0.25rem;
+      transition: opacity 0.15s;
+      flex-shrink:0;
+    }
+
+    .banner-close:hover { opacity:1; }
+
+    /* Email Templates */
+    .email-grid {
+      display:grid;
+      grid-template-columns:repeat(2, 1fr);
+      gap:1.5rem;
+    }
+
+    .email-card {
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      overflow:hidden;
+      transition: border-color 0.15s;
+    }
+
+    .email-card:hover { border-color:var(--accent); }
+
+    .email-preview {
+      height:200px;
+      overflow:hidden;
+      position:relative;
+    }
+
+    .email-preview iframe {
+      width:100%;
+      height:600px;
+      transform:scale(0.33);
+      transform-origin:top left;
+      border:none;
+      pointer-events:none;
+    }
+
+    .email-preview::after {
+      content:'';
+      position:absolute;
+      top:0; left:0;
+      right:0; bottom:0;
+      background:linear-gradient(to bottom, transparent 60%, var(--card-bg));
+      pointer-events:none;
+    }
+
+    .email-info {
+      padding:1rem 1.25rem;
+      border-top:1px solid var(--border);
+    }
+
+    .email-name {
+      font-size:0.875rem;
+      font-weight:500;
+      margin-bottom:0.25rem;
+    }
+
+    .email-desc {
+      font-size:0.75rem;
+      color:var(--muted-text);
+    }
+
+    .email-actions {
+      padding:0.75rem 1.25rem;
+      border-top:1px solid var(--border);
+      display:flex;
+      gap:0.5rem;
+    }
+
+    .email-btn {
+      flex:1;
+      padding:0.375rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:6px;
+      background:var(--bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.6875rem;
+      cursor:pointer;
+      transition: border-color 0.15s;
+    }
+
+    .email-btn:hover { border-color:var(--accent); }
+    .email-btn.primary { background:var(--accent); color:white; border-color:var(--accent); }
+
+    @media (max-width:1280px) {
+      .demo-grid { grid-template-columns:repeat(2, 1fr); }
+      .email-grid { grid-template-columns:1fr; }
+    }
+
+    @media (max-width:768px) {
+      .sidebar { display:none; }
+      .content { padding:1rem; }
+      .demo-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">R</div>
+    <nav style="flex:1; width:100%;">
+      <a href="#" class="sidebar-item">
+        <i data-lucide="inbox" style="width:18px; height:18px;"></i>
+        <span>Inbox</span>
+      </a>
+      <a href="#" class="sidebar-item">
+        <i data-lucide="bell" style="width:18px; height:18px;"></i>
+        <span>Notif.</span>
+        <span class="sidebar-badge">3</span>
+      </a>
+      <a href="#" class="sidebar-item active">
+        <i data-lucide="settings" style="width:18px; height:18px;"></i>
+        <span>Config.</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-avatar">MS</div>
+    </div>
+  </aside>
+
+  <!-- Main Wrapper -->
+  <div class="main-wrapper">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <h1 class="page-title">Sistema de Notificações</h1>
+      <div class="topbar-actions">
+        <div class="bell-container">
+          <button class="bell-btn" id="bellBtn" onclick="toggleNotifications()">
+            <i data-lucide="bell" style="width:16px; height:16px;"></i>
+            <span class="bell-badge">3</span>
+          </button>
+
+          <!-- Notification Dropdown -->
+          <div class="notification-dropdown" id="notifDropdown">
+            <div class="dropdown-header">
+              <div class="dropdown-title">Notificações</div>
+              <button class="mark-all-read" onclick="markAllRead()">Marcar todas lidas</button>
+            </div>
+            <div class="notifications-list">
+              <!-- Today -->
+              <div class="notification-group-label">Hoje</div>
+              <div class="notification-item unread" onclick="markRead(this)">
+                <div class="notif-icon ai">
+                  <i data-lucide="sparkle" style="width:14px; height:14px;"></i>
+                </div>
+                <div class="notif-content">
+                  <div class="notif-text"><strong>IA:</strong> Lead score do João Silva subiu para 92</div>
+                  <div class="notif-time">5 min atrás</div>
+                </div>
+                <div class="notif-unread-dot"></div>
+              </div>
+              <div class="notification-item unread" onclick="markRead(this)">
+                <div class="notif-icon success">
+                  <i data-lucide="check-circle" style="width:14px; height:14px;"></i>
+                </div>
+                <div class="notif-content">
+                  <div class="notif-text">Negócio <strong>Acme Corp</strong> movido para Proposta</div>
+                  <div class="notif-time">1h atrás</div>
+                </div>
+                <div class="notif-unread-dot"></div>
+              </div>
+              <div class="notification-item" onclick="markRead(this)">
+                <div class="notif-icon info">
+                  <i data-lucide="user-plus" style="width:14px; height:14px;"></i>
+                </div>
+                <div class="notif-content">
+                  <div class="notif-text"><strong>Marina</strong> entrou no canal WhatsApp</div>
+                  <div class="notif-time">3h atrás</div>
+                </div>
+              </div>
+
+              <!-- Yesterday -->
+              <div class="notification-group-label">Ontem</div>
+              <div class="notification-item" onclick="markRead(this)">
+                <div class="notif-icon warning">
+                  <i data-lucide="alert-triangle" style="width:14px; height:14px;"></i>
+                </div>
+                <div class="notif-content">
+                  <div class="notif-text">Webhook do WhatsApp falhou 3 vezes</div>
+                  <div class="notif-time">Ontem, 18:30</div>
+                </div>
+              </div>
+              <div class="notification-item" onclick="markRead(this)">
+                <div class="notif-icon ai">
+                  <i data-lucide="sparkle" style="width:14px; height:14px;"></i>
+                </div>
+                <div class="notif-content">
+                  <div class="notif-text"><strong>IA:</strong> Detectado pico de leads quentes</div>
+                  <div class="notif-time">Ontem, 14:20</div>
+                </div>
+              </div>
+
+              <!-- This Week -->
+              <div class="notification-group-label">Esta semana</div>
+              <div class="notification-item" onclick="markRead(this)">
+                <div class="notif-icon info">
+                  <i data-lucide="zap" style="width:14px; height:14px;"></i>
+                </div>
+                <div class="notif-content">
+                  <div class="notif-text">Automação "Boas-vindas" foi ativada</div>
+                  <div class="notif-time">Seg, 09:00</div>
+                </div>
+              </div>
+              <div class="notification-item" onclick="markRead(this)">
+                <div class="notif-icon error">
+                  <i data-lucide="x-circle" style="width:14px; height:14px;"></i>
+                </div>
+                <div class="notif-content">
+                  <div class="notif-text">Falha ao processar documento "Política de Descontos"</div>
+                  <div class="notif-time">Seg, 08:30</div>
+                </div>
+              </div>
+            </div>
+            <div class="dropdown-footer">
+              <a href="#" class="view-all-link">Ver todas as notificações →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Content -->
+    <div class="content">
+      <!-- Toast Notifications Section -->
+      <div class="section">
+        <h2 class="section-title">
+          <i data-lucide="message-square" style="width:16px; height:16px;"></i>
+          Toast Notifications
+        </h2>
+        <p style="font-size:0.875rem; color:var(--muted-text); margin-bottom:1rem;">
+          Notificações temporárias que aparecem no canto superior direito
+        </p>
+        <div class="demo-grid">
+          <button class="demo-btn success" onclick="showToast('success')">
+            <i data-lucide="check-circle" style="width:14px; height:14px;"></i>
+            Sucesso
+          </button>
+          <button class="demo-btn error" onclick="showToast('error')">
+            <i data-lucide="x-circle" style="width:14px; height:14px;"></i>
+            Erro
+          </button>
+          <button class="demo-btn info" onclick="showToast('info')">
+            <i data-lucide="info" style="width:14px; height:14px;"></i>
+            Info
+          </button>
+          <button class="demo-btn ai" onclick="showToast('ai')">
+            <i data-lucide="sparkle" style="width:14px; height:14px;"></i>
+            ✨ IA
+          </button>
+        </div>
+      </div>
+
+      <!-- In-App Banners Section -->
+      <div class="section">
+        <h2 class="section-title">
+          <i data-lucide="megaphone" style="width:16px; height:16px;"></i>
+          Banners In-App
+        </h2>
+        <p style="font-size:0.875rem; color:var(--muted-text); margin-bottom:1rem;">
+          Banners para anúncios importantes e alertas do sistema
+        </p>
+
+        <!-- Info Banner -->
+        <div class="banner banner-info" id="bannerInfo">
+          <div class="banner-icon">
+            <i data-lucide="info" style="width:14px; height:14px;"></i>
+          </div>
+          <div class="banner-content">
+            <div class="banner-title">Nova atualização disponível</div>
+            <div class="banner-message">Versão 2.3.0 traz melhorias na IA e novos relatórios</div>
+          </div>
+          <div class="banner-actions">
+            <button class="banner-btn banner-btn-primary">Ver notas</button>
+            <button class="banner-btn banner-btn-ghost">Depois</button>
+          </div>
+          <button class="banner-close" onclick="closeBanner('bannerInfo')">
+            <i data-lucide="x" style="width:14px; height:14px;"></i>
+          </button>
+        </div>
+
+        <!-- Success Banner -->
+        <div class="banner banner-success" id="bannerSuccess">
+          <div class="banner-icon">
+            <i data-lucide="check-circle" style="width:14px; height:14px;"></i>
+          </div>
+          <div class="banner-content">
+            <div class="banner-title">Configuração concluída!</div>
+            <div class="banner-message">Seu WhatsApp Business foi conectado com sucesso</div>
+          </div>
+          <div class="banner-actions">
+            <button class="banner-btn banner-btn-primary">Ver detalhes</button>
+          </div>
+          <button class="banner-close" onclick="closeBanner('bannerSuccess')">
+            <i data-lucide="x" style="width:14px; height:14px;"></i>
+          </button>
+        </div>
+
+        <!-- Warning Banner -->
+        <div class="banner banner-warning" id="bannerWarning">
+          <div class="banner-icon">
+            <i data-lucide="alert-triangle" style="width:14px; height:14px;"></i>
+          </div>
+          <div class="banner-content">
+            <div class="banner-title">Orçamento de IA quase esgotado</div>
+            <div class="banner-message">Você usou 85% do seu orçamento mensal. Considere aumentar o limite.</div>
+          </div>
+          <div class="banner-actions">
+            <button class="banner-btn banner-btn-primary">Aumentar limite</button>
+            <button class="banner-btn banner-btn-ghost">Ignorar</button>
+          </div>
+          <button class="banner-close" onclick="closeBanner('bannerWarning')">
+            <i data-lucide="x" style="width:14px; height:14px;"></i>
+          </button>
+        </div>
+
+        <!-- AI Banner -->
+        <div class="banner banner-ai" id="bannerAI">
+          <div class="banner-icon">
+            <i data-lucide="sparkle" style="width:14px; height:14px;"></i>
+          </div>
+          <div class="banner-content">
+            <div class="banner-title">✨ Nova funcionalidade: IA Copilot</div>
+            <div class="banner-message">Agora a IA pode sugerir respostas em tempo real durante suas conversas</div>
+          </div>
+          <div class="banner-actions">
+            <button class="banner-btn banner-btn-primary">Testar agora</button>
+            <button class="banner-btn banner-btn-ghost">Saiba mais</button>
+          </div>
+          <button class="banner-close" onclick="closeBanner('bannerAI')">
+            <i data-lucide="x" style="width:14px; height:14px;"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Email Templates Section -->
+      <div class="section">
+        <h2 class="section-title">
+          <i data-lucide="mail" style="width:16px; height:16px;"></i>
+          Templates de Email
+        </h2>
+        <p style="font-size:0.875rem; color:var(--muted-text); margin-bottom:1rem;">
+          Emails automáticos enviados para usuários e clientes
+        </p>
+
+        <div class="email-grid">
+          <!-- New Lead Email -->
+          <div class="email-card">
+            <div class="email-preview">
+              <iframe srcdoc="
+                <!doctype html>
+                <html style='font-family: Inter, sans-serif; background: #ffffff; padding: 2rem;'>
+                  <div style='max-width: 600px; margin: 0 auto;'>
+                    <div style='text-align: center; margin-bottom: 2rem;'>
+                      <div style='width: 48px; height: 48px; background: #3F3BFA; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;'>
+                        <span style='font-size: 1.5rem;'>✨</span>
+                      </div>
+                      <h1 style='font-size: 1.5rem; font-weight: 600; color: #1C1917;'>Novo lead para você!</h1>
+                    </div>
+                    <div style='background: #F5F5F3; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem;'>
+                      <div style='display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;'>
+                        <div style='width: 40px; height: 40px; border-radius: 50%; background: #3F3BFA; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600;'>JS</div>
+                        <div>
+                          <div style='font-weight: 500; color: #1C1917;'>João Silva</div>
+                          <div style='font-size: 0.75rem; color: #5a5a5a;'>Acme Corp • Lead Score: 87</div>
+                        </div>
+                      </div>
+                      <p style='font-size: 0.875rem; color: #3a3a3a; line-height: 1.5;'>
+                        Interesse em planos Enterprise. Mensagem: "Gostaria de saber mais sobre os planos..."
+                      </p>
+                    </div>
+                    <div style='text-align: center;'>
+                      <a href='#' style='display: inline-block; padding: 0.75rem 1.5rem; background: #3F3BFA; color: white; text-decoration: none; border-radius: 10px; font-size: 0.875rem; font-weight: 500;'>Ver conversa →</a>
+                    </div>
+                  </div>
+                </html>
+              "></iframe>
+            </div>
+            <div class="email-info">
+              <div class="email-name">Novo Lead</div>
+              <div class="email-desc">Enviado quando um novo lead entra no pipeline</div>
+            </div>
+            <div class="email-actions">
+              <button class="email-btn">Editar</button>
+              <button class="email-btn primary">Visualizar</button>
+            </div>
+          </div>
+
+          <!-- AI Insight Email -->
+          <div class="email-card">
+            <div class="email-preview">
+              <iframe srcdoc="
+                <!doctype html>
+                <html style='font-family: Inter, sans-serif; background: #ffffff; padding: 2rem;'>
+                  <div style='max-width: 600px; margin: 0 auto;'>
+                    <div style='text-align: center; margin-bottom: 2rem;'>
+                      <div style='width: 48px; height: 48px; background: linear-gradient(135deg, #3F3BFA, #B8B6FA); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;'>
+                        <span style='font-size: 1.5rem; color: white;'>✨</span>
+                      </div>
+                      <h1 style='font-size: 1.5rem; font-weight: 600; color: #1C1917;'>✨ Insight da IA</h1>
+                    </div>
+                    <div style='background: #F5F5F3; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; border-left: 3px solid #3F3BFA;'>
+                      <div style='font-weight: 500; margin-bottom: 0.5rem; color: #1C1917;'>Recomendação de ação</div>
+                      <p style='font-size: 0.875rem; color: #3a3a3a; line-height: 1.5;'>
+                        O lead João Silva tem 92% de probabilidade de fechamento. Recomendamos envio de proposta comercial hoje.
+                      </p>
+                    </div>
+                    <div style='font-size: 0.75rem; color: #5a5a5a; margin-bottom: 1rem;'>
+                      <strong>Base usada:</strong> Tabela de Preços 2026 • 3 insights gerados
+                    </div>
+                    <div style='text-align: center;'>
+                      <a href='#' style='display: inline-block; padding: 0.75rem 1.5rem; background: linear-gradient(135deg, #3F3BFA, #B8B6FA); color: white; text-decoration: none; border-radius: 10px; font-size: 0.875rem; font-weight: 500;'>Ver análise completa →</a>
+                    </div>
+                  </div>
+                </html>
+              "></iframe>
+            </div>
+            <div class="email-info">
+              <div class="email-name">Insight da IA</div>
+              <div class="email-desc">Resumo semanal de insights gerados pela IA</div>
+            </div>
+            <div class="email-actions">
+              <button class="email-btn">Editar</button>
+              <button class="email-btn primary">Visualizar</button>
+            </div>
+          </div>
+
+          <!-- Deal Stage Change Email -->
+          <div class="email-card">
+            <div class="email-preview">
+              <iframe srcdoc="
+                <!doctype html>
+                <html style='font-family: Inter, sans-serif; background: #ffffff; padding: 2rem;'>
+                  <div style='max-width: 600px; margin: 0 auto;'>
+                    <h1 style='font-size: 1.25rem; font-weight: 600; color: #1C1917; margin-bottom: 1.5rem;'>Negócio movido de estágio</h1>
+                    <div style='background: #F5F5F3; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem;'>
+                      <div style='font-size: 1rem; font-weight: 500; color: #1C1917; margin-bottom: 0.5rem;'>Acme Corp - Enterprise</div>
+                      <div style='display: flex; gap: 2rem; font-size: 0.875rem; margin-bottom: 0.5rem;'>
+                        <div>De: <span style='color: #5a5a5a;'>Qualificado</span></div>
+                        <div>Para: <span style='color: #3F3BFA; font-weight: 500;'>Proposta</span></div>
+                      </div>
+                      <div style='font-size: 0.875rem; color: #1C1917; font-weight: 500;'>Valor: R$ 14.200</div>
+                    </div>
+                    <div style='text-align: center;'>
+                      <a href='#' style='display: inline-block; padding: 0.75rem 1.5rem; background: #3F3BFA; color: white; text-decoration: none; border-radius: 10px; font-size: 0.875rem; font-weight: 500;'>Ver negócio →</a>
+                    </div>
+                  </div>
+                </html>
+              "></iframe>
+            </div>
+            <div class="email-info">
+              <div class="email-name">Mudança de Estágio</div>
+              <div class="email-desc">Notifica sobre mudanças no pipeline</div>
+            </div>
+            <div class="email-actions">
+              <button class="email-btn">Editar</button>
+              <button class="email-btn primary">Visualizar</button>
+            </div>
+          </div>
+
+          <!-- Password Reset Email -->
+          <div class="email-card">
+            <div class="email-preview">
+              <iframe srcdoc="
+                <!doctype html>
+                <html style='font-family: Inter, sans-serif; background: #ffffff; padding: 2rem;'>
+                  <div style='max-width: 600px; margin: 0 auto;'>
+                    <div style='text-align: center; margin-bottom: 2rem;'>
+                      <div style='width: 48px; height: 48px; background: #3F3BFA; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;'>
+                        <span style='font-size: 1.5rem;'>🔒</span>
+                      </div>
+                      <h1 style='font-size: 1.5rem; font-weight: 600; color: #1C1917;'>Redefinição de senha</h1>
+                    </div>
+                    <p style='font-size: 0.875rem; color: #3a3a3a; line-height: 1.5; margin-bottom: 1.5rem;'>
+                      Olá Marina, recebemos uma solicitação para redefinir sua senha. Clique no botão abaixo para continuar.
+                    </p>
+                    <div style='text-align: center; margin-bottom: 1.5rem;'>
+                      <a href='#' style='display: inline-block; padding: 0.75rem 1.5rem; background: #3F3BFA; color: white; text-decoration: none; border-radius: 10px; font-size: 0.875rem; font-weight: 500;'>Redefinir senha</a>
+                    </div>
+                    <p style='font-size: 0.75rem; color: #5a5a5a; text-align: center;'>
+                      Este link expira em 1 hora. Se não foi você, ignore este email.
+                    </p>
+                  </div>
+                </html>
+              "></iframe>
+            </div>
+            <div class="email-info">
+              <div class="email-name">Redefinição de Senha</div>
+              <div class="email-desc">Enviado quando usuário solicita nova senha</div>
+            </div>
+            <div class="email-actions">
+              <button class="email-btn">Editar</button>
+              <button class="email-btn primary">Visualizar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Toast notifications
+    function showToast(type) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+
+      const configs = {
+        success: {
+          icon: 'check-circle',
+          iconClass: 'success',
+          title: 'Sucesso!',
+          message: 'Ação realizada com sucesso.'
+        },
+        error: {
+          icon: 'x-circle',
+          iconClass: 'error',
+          title: 'Erro!',
+          message: 'Algo deu errado. Tente novamente.'
+        },
+        info: {
+          icon: 'info',
+          iconClass: 'info',
+          title: 'Informação',
+          message: 'Sua configuração foi salva.'
+        },
+        ai: {
+          icon: 'sparkle',
+          iconClass: 'ai',
+          title: '✨ Insight da IA',
+          message: 'Detectamos um lead com 92% de probabilidade de fechamento.'
+        }
+      };
+
+      const config = configs[type];
+      toast.innerHTML = `
+        <div class="toast-icon ${config.iconClass}">
+          <i data-lucide="${config.icon}" style="width:14px; height:14px;"></i>
+        </div>
+        <div class="toast-content">
+          <div class="toast-title">${config.title}</div>
+          <div class="toast-message">${config.message}</div>
+        </div>
+        <button class="toast-close" onclick="removeToast(this.parentElement)">
+          <i data-lucide="x" style="width:12px; height:12px;"></i>
+        </button>
+      `;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      // Auto remove after 5 seconds
+      setTimeout(() => {
+        if (toast.parentElement) {
+          toast.classList.add('hiding');
+          setTimeout(() => {
+            if (toast.parentElement) toast.remove();
+          }, 300);
+        }
+      }, 5000);
+    }
+
+    function removeToast(toast) {
+      toast.classList.add('hiding');
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 300);
+    }
+
+    // Notification dropdown
+    function toggleNotifications() {
+      const dropdown = document.getElementById('notifDropdown');
+      const btn = document.getElementById('bellBtn');
+      dropdown.classList.toggle('open');
+      btn.classList.toggle('active');
+    }
+
+    function markRead(item) {
+      item.classList.remove('unread');
+      const dot = item.querySelector('.notif-unread-dot');
+      if (dot) dot.remove();
+      updateBadge();
+    }
+
+    function markAllRead() {
+      document.querySelectorAll('.notification-item.unread').forEach(item => {
+        item.classList.remove('unread');
+        const dot = item.querySelector('.notif-unread-dot');
+        if (dot) dot.remove();
+      });
+      updateBadge();
+    }
+
+    function updateBadge() {
+      const unreadCount = document.querySelectorAll('.notification-item.unread').length;
+      const badge = document.querySelector('.bell-badge');
+      if (unreadCount === 0) {
+        badge.style.display = 'none';
+      } else {
+        badge.textContent = unreadCount;
+        badge.style.display = 'flex';
+      }
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+      const dropdown = document.getElementById('notifDropdown');
+      const btn = document.getElementById('bellBtn');
+      if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.remove('open');
+        btn.classList.remove('active');
+      }
+    });
+
+    // Banner close
+    function closeBanner(id) {
+      const banner = document.getElementById(id);
+      banner.style.opacity = '0';
+      banner.style.transform = 'translateY(-10px)';
+      banner.style.transition = 'all 0.3s';
+      setTimeout(() => banner.remove(), 300);
+    }
+  </script>
+</body>
+</html>
