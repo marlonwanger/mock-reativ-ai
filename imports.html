@@ -1,0 +1,1399 @@
+<!doctype html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reativ CRM - Importações</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --radius: 0.625rem;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --bg: oklch(1 0 0);
+      --fg: oklch(0.129 0.042 264.695);
+      --surface: oklch(0.968 0.007 247.896);
+      --border: oklch(0.929 0.013 255.508);
+      --accent: oklch(0.208 0.042 265.755);
+      --accent-ring: oklch(0.704 0.04 256.788);
+      --input-bg: oklch(1 0 0);
+      --card-bg: oklch(1 0 0);
+      --muted-text: oklch(0.5 0.02 250);
+      --sidebar-bg: oklch(0.984 0.003 247.858);
+      --green: oklch(0.6 0.2 145);
+      --red: oklch(0.577 0.245 27.325);
+      --yellow: oklch(0.8 0.15 85);
+      --orange: oklch(0.65 0.15 65);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(0.129 0.042 264.695);
+        --fg: oklch(0.984 0.003 247.858);
+        --surface: oklch(0.279 0.041 260.031);
+        --border: oklch(0.485 0.041 260.031);
+        --accent: oklch(0.704 0.04 256.788);
+        --accent-ring: oklch(0.704 0.04 256.788);
+        --input-bg: oklch(0.279 0.041 260.031);
+        --card-bg: oklch(0.279 0.041 260.031);
+        --muted-text: oklch(0.7 0.02 250);
+        --sidebar-bg: oklch(0.15 0.042 264.695);
+      }
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--fg);
+      min-height:100vh;
+      transition: background 0.2s, color 0.2s;
+      display:flex;
+    }
+    .sidebar {
+      width:68px;
+      min-height:100vh;
+      background:var(--sidebar-bg);
+      border-right:1px solid var(--border);
+      padding:1rem 0.5rem;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      flex-shrink:0;
+    }
+    .sidebar-logo {
+      width:36px; height:36px;
+      border-radius:var(--radius);
+      background:var(--accent);
+      color:white;
+      display:flex; align-items:center; justify-content:center;
+      font-size:0.875rem; font-weight:600;
+      margin-bottom:1.5rem;
+    }
+    .sidebar-nav { flex:1; width:100%; }
+    .sidebar-item {
+      display:flex; flex-direction:column; align-items:center; gap:0.25rem;
+      padding:0.5rem;
+      border-radius:var(--radius);
+      color:var(--muted-text);
+      text-decoration:none;
+      font-size:0.625rem;
+      margin-bottom:0.25rem;
+      transition: background 0.15s;
+      position:relative;
+      width:100%;
+    }
+    .sidebar-item:hover { background:var(--surface); color:var(--fg); }
+    .sidebar-item.active { background:var(--accent); color:white; }
+    .sidebar-footer {
+      padding-top:1rem; border-top:1px solid var(--border);
+      width:100%; display:flex; flex-direction:column; align-items:center; gap:0.5rem;
+      margin-top:auto;
+    }
+    .sidebar-avatar {
+      width:32px; height:32px; border-radius:50%;
+      background:var(--accent); color:white;
+      display:flex; align-items:center; justify-content:center;
+      font-size:0.625rem; font-weight:500;
+    }
+
+    .main-wrapper {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      padding:1.25rem 2rem;
+      border-bottom:1px solid var(--border);
+      background:var(--bg);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-shrink:0;
+    }
+    .topbar-left {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+    }
+    .topbar-left h1 {
+      font-size:1.5rem;
+      font-weight:600;
+    }
+    .back-btn {
+      width:36px; height:36px;
+      border-radius:var(--radius);
+      border:1px solid var(--border);
+      background:var(--bg);
+      cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--muted-text);
+      transition: border-color 0.15s;
+    }
+    .back-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+    .topbar-actions {
+      display:flex;
+      gap:0.5rem;
+    }
+
+    .btn {
+      padding:0.5rem 1rem;
+      border-radius:var(--radius);
+      font-family:var(--font-body);
+      font-size:0.875rem;
+      font-weight:500;
+      cursor:pointer;
+      transition: all 0.15s;
+      display:inline-flex;
+      align-items:center;
+      gap:0.375rem;
+    }
+    .btn-outline { background:var(--bg); color:var(--fg); border:1px solid var(--border); }
+    .btn-outline:hover { border-color:var(--accent); }
+    .btn-primary { background:var(--accent); color:white; border:none; }
+    .btn-primary:hover { opacity:0.9; }
+    .btn-sm { padding:0.375rem 0.625rem; font-size:0.75rem; }
+
+    /* Content */
+    .content {
+      flex:1;
+      padding:1.5rem 2rem 2rem;
+      overflow-y:auto;
+    }
+
+    .list-view { display:block; }
+    .list-view.hidden { display:none; }
+
+    /* Stats Strip */
+    .stats-strip {
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:1rem;
+      margin-bottom:1.5rem;
+    }
+    .stat-card {
+      padding:1rem;
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+    }
+    .stat-value {
+      font-size:1.25rem;
+      font-weight:600;
+      margin-bottom:0.125rem;
+    }
+    .stat-label {
+      font-size:0.75rem;
+      color:var(--muted-text);
+    }
+    .stat-sub {
+      font-size:0.6875rem;
+      color:var(--muted-text);
+      margin-top:0.25rem;
+    }
+
+    /* Filters */
+    .filter-bar {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      margin-bottom:1rem;
+      flex-wrap:wrap;
+    }
+    .search-box {
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+      padding:0.5rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--input-bg);
+      min-width:220px;
+    }
+    .search-box input {
+      border:none; background:transparent;
+      color:var(--fg); font-family:var(--font-body);
+      font-size:0.875rem; outline:none; flex:1;
+    }
+    .filter-pills {
+      display:flex;
+      gap:0.25rem;
+    }
+    .filter-pill {
+      padding:0.375rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:1rem;
+      background:var(--bg);
+      color:var(--muted-text);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      cursor:pointer;
+      transition: all 0.15s;
+    }
+    .filter-pill:hover { border-color:var(--accent); }
+    .filter-pill.active { background:var(--accent); color:white; border-color:var(--accent); }
+
+    /* Table */
+    .table-container {
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      overflow:hidden;
+    }
+    .data-table {
+      width:100%;
+      border-collapse:collapse;
+      font-size:0.875rem;
+    }
+    .data-table thead th {
+      padding:0.75rem 1rem;
+      text-align:left;
+      font-size:0.75rem;
+      font-weight:600;
+      color:var(--muted-text);
+      background:var(--surface);
+      border-bottom:1px solid var(--border);
+      white-space:nowrap;
+    }
+    .data-table tbody td {
+      padding:0.875rem 1rem;
+      border-bottom:1px solid var(--border);
+      vertical-align:middle;
+    }
+    .data-table tbody tr:last-child td { border-bottom:none; }
+    .data-table tbody tr { transition:background 0.1s; }
+    .data-table tbody tr:hover { background:var(--surface); }
+    .data-table tbody tr { cursor:pointer; }
+
+    .file-cell {
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+    }
+    .file-icon {
+      width:32px; height:32px;
+      border-radius:6px;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0;
+    }
+    .file-icon.csv { background:oklch(0.95 0.05 145); color:var(--green); }
+    .file-icon.xlsx { background:oklch(0.95 0.05 250); color:var(--accent); }
+    .file-icon.xls { background:oklch(0.95 0.05 250); color:var(--accent); }
+
+    .file-name { font-weight:500; }
+    .file-date { font-size:0.75rem; color:var(--muted-text); margin-top:0.125rem; }
+
+    .status-badge {
+      display:inline-flex;
+      align-items:center;
+      gap:0.25rem;
+      padding:0.25rem 0.5rem;
+      border-radius:1rem;
+      font-size:0.6875rem;
+      font-weight:500;
+    }
+    .status-badge.completed { background:oklch(0.95 0.05 145); color:var(--green); }
+    .status-badge.partial { background:oklch(0.95 0.05 85); color:var(--yellow); }
+    .status-badge.failed { background:oklch(0.95 0.05 25); color:var(--red); }
+    .status-badge.processing { background:oklch(0.95 0.05 250); color:var(--accent); }
+
+    .count-cell { font-weight:500; }
+    .error-link {
+      color:var(--accent);
+      text-decoration:none;
+      font-size:0.75rem;
+    }
+    .error-link:hover { text-decoration:underline; }
+
+    .user-cell {
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+    }
+    .user-avatar {
+      width:24px; height:24px;
+      border-radius:50%;
+      background:var(--accent);
+      color:white;
+      display:flex; align-items:center; justify-content:center;
+      font-size:0.5rem; font-weight:500;
+    }
+
+    .actions-cell {
+      display:flex;
+      gap:0.25rem;
+    }
+    .action-btn {
+      width:28px; height:28px;
+      border-radius:6px;
+      border:1px solid var(--border);
+      background:var(--bg);
+      cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--muted-text);
+      transition: all 0.15s;
+    }
+    .action-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+    /* Empty State */
+    .empty-state {
+      text-align:center;
+      padding:3rem 2rem;
+    }
+    .empty-icon {
+      width:80px; height:80px;
+      border-radius:50%;
+      background:var(--surface);
+      display:flex; align-items:center; justify-content:center;
+      margin:0 auto 1.25rem;
+      color:var(--muted-text);
+    }
+    .empty-title {
+      font-size:1.125rem;
+      font-weight:600;
+      margin-bottom:0.375rem;
+    }
+    .empty-desc {
+      font-size:0.875rem;
+      color:var(--muted-text);
+      margin-bottom:1.5rem;
+    }
+
+    /* ===== Wizard ===== */
+    .wizard-view { display:none; }
+    .wizard-view.active { display:block; }
+
+    .wizard-card {
+      max-width:720px;
+      margin:0 auto;
+      background:var(--card-bg);
+      border:1px solid var(--border);
+      border-radius:1rem;
+      padding:2rem 2.5rem;
+      position:relative;
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+    .step-indicator {
+      display:flex;
+      gap:0.5rem;
+      margin-bottom:2rem;
+      justify-content:center;
+    }
+    .step-dot {
+      width:8px; height:8px;
+      border-radius:50%;
+      background:var(--border);
+      transition: all 0.3s;
+    }
+    .step-dot.active { background:var(--accent); width:24px; border-radius:4px; }
+    .step-dot.completed { background:var(--green); }
+
+    .step-content { display:none; }
+    .step-content.active { display:block; }
+
+    .step-title {
+      font-size:1.25rem;
+      font-weight:600;
+      margin-bottom:0.375rem;
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+    }
+    .step-desc {
+      font-size:0.875rem;
+      color:var(--muted-text);
+      margin-bottom:1.5rem;
+    }
+
+    .upload-zone {
+      padding:2.5rem 2rem;
+      border:2px dashed var(--border);
+      border-radius:var(--radius);
+      text-align:center;
+      cursor:pointer;
+      transition: all 0.2s;
+      margin-bottom:1.5rem;
+    }
+    .upload-zone:hover { border-color:var(--accent); background:oklch(0.208 0.042 265.755 / 0.03); }
+    .upload-zone.dragover { border-color:var(--accent); background:oklch(0.208 0.042 265.755 / 0.06); }
+    .upload-icon { margin-bottom:1rem; color:var(--muted-text); }
+    .upload-text { font-size:0.875rem; margin-bottom:0.5rem; }
+    .upload-formats { font-size:0.75rem; color:var(--muted-text); }
+
+    .form-group { margin-bottom:1rem; }
+    .form-label {
+      display:block;
+      font-size:0.75rem;
+      font-weight:500;
+      color:var(--muted-text);
+      margin-bottom:0.375rem;
+    }
+    .form-input, .form-select {
+      width:100%;
+      padding:0.5rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--input-bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.875rem;
+      outline:none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus, .form-select:focus { border-color:var(--accent); outline:2px solid var(--accent-ring); outline-offset:2px; }
+
+    .tag-chip {
+      display:inline-flex;
+      align-items:center;
+      gap:0.375rem;
+      padding:0.25rem 0.5rem;
+      background:var(--surface);
+      border-radius:1rem;
+      font-size:0.75rem;
+    }
+    .tag-chip .remove {
+      background:none; border:none; cursor:pointer;
+      color:var(--muted-text); padding:0;
+      display:flex;
+    }
+    .add-tag-btn {
+      display:inline-flex; align-items:center; gap:0.25rem;
+      padding:0.25rem 0.5rem;
+      border:1px dashed var(--border);
+      border-radius:1rem;
+      background:transparent;
+      color:var(--muted-text);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      cursor:pointer;
+      transition: all 0.15s;
+    }
+    .add-tag-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+    .checkbox-row {
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+      padding:0.5rem 0;
+      cursor:pointer;
+      font-size:0.875rem;
+    }
+    .checkbox-row input[type=checkbox] {
+      width:16px; height:16px;
+      accent-color:var(--accent);
+      cursor:pointer;
+    }
+
+    .button-row {
+      display:flex;
+      justify-content:space-between;
+      margin-top:2rem;
+      padding-top:1.5rem;
+      border-top:1px solid var(--border);
+    }
+    .btn-ghost { background:transparent; color:var(--muted-text); border:none; }
+    .btn-ghost:hover { color:var(--fg); }
+
+    .analysis-list {
+      display:flex;
+      flex-direction:column;
+      gap:0.75rem;
+      margin-bottom:1.5rem;
+    }
+    .analysis-item {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      font-size:0.875rem;
+      padding:0.5rem 0;
+      transition: opacity 0.3s;
+    }
+    .analysis-item.done { color:var(--green); }
+    .analysis-item.active { color:var(--accent); }
+    .analysis-item.pending { color:var(--muted-text); opacity:0.5; }
+    .analysis-icon { width:20px; height:20px; flex-shrink:0; }
+
+    @keyframes spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+
+    .progress-ring {
+      width:64px; height:64px;
+      border-radius:50%;
+      background:conic-gradient(var(--accent) 0deg, var(--surface) 0deg);
+      display:flex; align-items:center; justify-content:center;
+      margin:0 auto 1rem;
+      transition: background 0.3s;
+    }
+    .progress-ring-inner {
+      width:48px; height:48px;
+      border-radius:50%;
+      background:var(--bg);
+      display:flex; align-items:center; justify-content:center;
+      font-size:0.75rem; font-weight:600;
+    }
+
+    .ai-analysis-summary {
+      background:var(--surface);
+      border-radius:var(--radius);
+      padding:1rem 1.25rem;
+      margin-bottom:1.5rem;
+    }
+    .ai-analysis-item {
+      display:flex;
+      align-items:center;
+      gap:0.5rem;
+      font-size:0.75rem;
+      padding:0.375rem 0;
+    }
+    .ai-analysis-item.good { color:var(--green); }
+    .ai-analysis-item.warn { color:var(--yellow); }
+
+    .mapping-divider {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      margin:1.25rem 0;
+      font-size:0.75rem;
+      font-weight:600;
+      color:var(--muted-text);
+    }
+    .mapping-divider::before, .mapping-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    .mapping-row {
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      padding:0.875rem 0;
+      border-bottom:1px solid var(--border);
+    }
+    .mapping-row:last-child { border-bottom:none; }
+    .mapping-col-source { flex:1; min-width:0; }
+    .mapping-source-name { font-size:0.875rem; font-weight:500; margin-bottom:0.125rem; }
+    .mapping-source-sample { font-size:0.75rem; color:var(--muted-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .mapping-col-arrow { font-size:0.75rem; color:var(--muted-text); flex-shrink:0; }
+    .mapping-col-target { flex:1; min-width:0; }
+    .mapping-select {
+      width:100%;
+      padding:0.375rem 0.5rem;
+      border:1px solid var(--border);
+      border-radius:6px;
+      background:var(--input-bg);
+      color:var(--fg);
+      font-family:var(--font-body);
+      font-size:0.75rem;
+      cursor:pointer;
+      outline:none;
+      transition: border-color 0.15s;
+    }
+    .mapping-select:focus { border-color:var(--accent); }
+    .mapping-confidence {
+      display:flex; align-items:center; gap:0.25rem;
+      font-size:0.6875rem; font-weight:500;
+      min-width:2.5rem; text-align:right; flex-shrink:0;
+    }
+    .mapping-confidence.high { color:var(--green); }
+    .mapping-confidence.medium { color:var(--yellow); }
+    .mapping-confidence.low { color:var(--red); }
+    .mapping-warning {
+      font-size:0.6875rem; color:var(--yellow);
+      display:flex; align-items:center; gap:0.25rem;
+      margin-top:0.125rem;
+    }
+    .mapping-row.ambiguous .mapping-source-name { color:var(--yellow); }
+    .mapping-row.ambiguous .mapping-col-arrow { color:var(--yellow); }
+
+    .result-grid {
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:1rem;
+      margin-bottom:1.5rem;
+    }
+    .result-stat {
+      text-align:center;
+      padding:1rem;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+    }
+    .result-stat-icon { font-size:1.5rem; margin-bottom:0.375rem; }
+    .result-stat-value { font-size:1.5rem; font-weight:600; }
+    .result-stat-label { font-size:0.75rem; color:var(--muted-text); }
+
+    .distribution-bar {
+      display:flex;
+      height:32px;
+      border-radius:6px;
+      overflow:hidden;
+      margin-bottom:1rem;
+    }
+    .dist-segment {
+      display:flex; align-items:center; justify-content:center;
+      font-size:0.6875rem; font-weight:500;
+      color:white;
+      transition: width 0.5s;
+    }
+    .dist-segment.hot { background:var(--red); }
+    .dist-segment.warm { background:var(--orange); }
+    .dist-segment.cold { background:var(--accent); }
+    .dist-segment.frozen { background:oklch(0.5 0.02 250); }
+
+    .dist-legend {
+      display:flex;
+      gap:1rem;
+      font-size:0.75rem;
+      color:var(--muted-text);
+    }
+    .dist-legend-item { display:flex; align-items:center; gap:0.375rem; }
+    .dist-legend-dot { width:8px; height:8px; border-radius:50%; }
+
+    /* Detail Drawer */
+    .detail-drawer {
+      position:fixed; top:0; right:0;
+      width:480px; height:100vh;
+      background:var(--bg);
+      border-left:1px solid var(--border);
+      transform:translateX(100%);
+      transition: transform 0.3s;
+      z-index:20;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+    .detail-drawer.open { transform:translateX(0); }
+    .drawer-header {
+      padding:1.25rem;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .drawer-title { font-size:1rem; font-weight:600; }
+    .drawer-close {
+      background:none; border:none; cursor:pointer;
+      color:var(--muted-text); padding:0.25rem;
+      border-radius:6px;
+    }
+    .drawer-close:hover { background:var(--surface); }
+    .drawer-content {
+      flex:1;
+      overflow-y:auto;
+      padding:1.25rem;
+    }
+    .drawer-section { margin-bottom:1.5rem; }
+    .drawer-section-title {
+      font-size:0.75rem; font-weight:600;
+      text-transform:uppercase; letter-spacing:0.05em;
+      color:var(--muted-text);
+      margin-bottom:0.75rem;
+      display:flex;
+      align-items:center;
+      gap:0.375rem;
+    }
+    .detail-row {
+      display:flex;
+      padding:0.5rem 0;
+      border-bottom:1px solid var(--border);
+      font-size:0.875rem;
+    }
+    .detail-row:last-child { border-bottom:none; }
+    .detail-label {
+      width:120px;
+      font-size:0.75rem;
+      color:var(--muted-text);
+      flex-shrink:0;
+    }
+    .detail-value { flex:1; }
+
+    .error-list { }
+    .error-item {
+      padding:0.5rem 0.75rem;
+      border:1px solid var(--border);
+      border-radius:6px;
+      margin-bottom:0.5rem;
+      font-size:0.75rem;
+    }
+    .error-item:last-child { margin-bottom:0; }
+    .error-line { display:flex; justify-content:space-between; margin-bottom:0.125rem; }
+    .error-line-reason { color:var(--muted-text); }
+
+    @media (max-width:1280px) {
+      .stats-strip { grid-template-columns:repeat(2, 1fr); }
+      .detail-drawer { width:100%; }
+    }
+    @media (max-width:1024px) {
+      .sidebar { display:none; }
+    }
+    @media (max-width:768px) {
+      .topbar { padding:1rem; flex-wrap:wrap; gap:0.75rem; }
+      .content { padding:1rem; }
+      .stats-strip { grid-template-columns:1fr; }
+      .filter-bar { flex-direction:column; align-items:stretch; }
+      .search-box { min-width:auto; }
+      .table-container { overflow-x:auto; }
+      .wizard-card { padding:1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-logo">R</div>
+    <nav class="sidebar-nav">
+      <a href="#" class="sidebar-item active">
+        <i data-lucide="upload" style="width:18px; height:18px;"></i>
+        <span>Importar</span>
+      </a>
+      <a href="#" class="sidebar-item">
+        <i data-lucide="users" style="width:18px; height:18px;"></i>
+        <span>Contatos</span>
+      </a>
+      <a href="#" class="sidebar-item">
+        <i data-lucide="briefcase" style="width:18px; height:18px;"></i>
+        <span>Negócios</span>
+      </a>
+      <a href="#" class="sidebar-item">
+        <i data-lucide="settings" style="width:18px; height:18px;"></i>
+        <span>Config.</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-avatar">MS</div>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="pageTitle">Importações</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" id="newImportBtn" onclick="startNewImport()">
+          <i data-lucide="plus" style="width:16px; height:16px;"></i>
+          Nova importação
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== LIST VIEW ===== -->
+    <div class="content list-view" id="listView">
+      <!-- Stats -->
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="stat-value">12</div>
+          <div class="stat-label">Total de importações</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">24.847</div>
+          <div class="stat-label">Contatos importados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">97%</div>
+          <div class="stat-label">Taxa de sucesso</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">há 2h</div>
+          <div class="stat-label">Última importação</div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="search-box">
+          <i data-lucide="search" style="width:16px; height:16px; color:var(--muted-text);"></i>
+          <input type="text" placeholder="Buscar importações..." oninput="filterTable(this.value)">
+        </div>
+        <div class="filter-pills">
+          <button class="filter-pill active" onclick="setStatusFilter(this, 'all')">Todas</button>
+          <button class="filter-pill" onclick="setStatusFilter(this, 'completed')">Concluídas</button>
+          <button class="filter-pill" onclick="setStatusFilter(this, 'partial')">Parcial</button>
+          <button class="filter-pill" onclick="setStatusFilter(this, 'failed')">Falhas</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-container">
+        <table class="data-table" id="importsTable">
+          <thead>
+            <tr>
+              <th>Arquivo</th>
+              <th>Status</th>
+              <th>Criados</th>
+              <th>Duplicados</th>
+              <th>Erros</th>
+              <th>Usuário</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr onclick="openDetail(0)">
+              <td>
+                <div class="file-cell">
+                  <div class="file-icon csv"><i data-lucide="file-text" style="width:14px; height:14px;"></i></div>
+                  <div>
+                    <div class="file-name">black_friday_react.csv</div>
+                    <div class="file-date">12/05/2026 14:30</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="status-badge completed"><i data-lucide="check-circle" style="width:10px; height:10px;"></i> Completa</span></td>
+              <td class="count-cell" style="color:var(--green);">1,089</td>
+              <td class="count-cell" style="color:var(--yellow);">98</td>
+              <td><a href="#" class="error-link" onclick="event.stopPropagation();openDetail(0)">60</a></td>
+              <td><div class="user-cell"><div class="user-avatar">MS</div>Marina</div></td>
+              <td><div class="actions-cell">
+                <button class="action-btn" onclick="event.stopPropagation();openDetail(0)"><i data-lucide="eye" style="width:14px; height:14px;"></i></button>
+                <button class="action-btn" onclick="event.stopPropagation();alert('Reimportar')"><i data-lucide="refresh-cw" style="width:14px; height:14px;"></i></button>
+                <button class="action-btn" onclick="event.stopPropagation();confirmDelete(this)"><i data-lucide="trash-2" style="width:14px; height:14px;"></i></button>
+              </div></td>
+            </tr>
+            <tr onclick="openDetail(1)">
+              <td>
+                <div class="file-cell">
+                  <div class="file-icon xlsx"><i data-lucide="file-spreadsheet" style="width:14px; height:14px;"></i></div>
+                  <div>
+                    <div class="file-name">leads_q1_2026.xlsx</div>
+                    <div class="file-date">10/05/2026 09:15</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="status-badge completed"><i data-lucide="check-circle" style="width:10px; height:10px;"></i> Completa</span></td>
+              <td class="count-cell" style="color:var(--green);">2,430</td>
+              <td class="count-cell" style="color:var(--yellow);">215</td>
+              <td><a href="#" class="error-link" onclick="event.stopPropagation();openDetail(1)">12</a></td>
+              <td><div class="user-cell"><div class="user-avatar" style="background:oklch(0.5 0.2 350);">JS</div>João</div></td>
+              <td><div class="actions-cell">
+                <button class="action-btn" onclick="event.stopPropagation();openDetail(1)"><i data-lucide="eye" style="width:14px; height:14px;"></i></button>
+                <button class="action-btn" onclick="event.stopPropagation();alert('Reimportar')"><i data-lucide="refresh-cw" style="width:14px; height:14px;"></i></button>
+                <button class="action-btn" onclick="event.stopPropagation();confirmDelete(this)"><i data-lucide="trash-2" style="width:14px; height:14px;"></i></button>
+              </div></td>
+            </tr>
+            <tr onclick="openDetail(2)">
+              <td>
+                <div class="file-cell">
+                  <div class="file-icon xls"><i data-lucide="file-text" style="width:14px; height:14px;"></i></div>
+                  <div>
+                    <div class="file-name">clientes_base_antiga.xls</div>
+                    <div class="file-date">05/05/2026 16:45</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="status-badge partial"><i data-lucide="alert-triangle" style="width:10px; height:10px;"></i> Parcial</span></td>
+              <td class="count-cell" style="color:var(--green);">856</td>
+              <td class="count-cell" style="color:var(--yellow);">45</td>
+              <td><a href="#" class="error-link" onclick="event.stopPropagation();openDetail(2)">134</a></td>
+              <td><div class="user-cell"><div class="user-avatar">MS</div>Marina</div></td>
+              <td><div class="actions-cell">
+                <button class="action-btn" onclick="event.stopPropagation();openDetail(2)"><i data-lucide="eye" style="width:14px; height:14px;"></i></button>
+                <button class="action-btn" onclick="event.stopPropagation();alert('Reimportar')"><i data-lucide="refresh-cw" style="width:14px; height:14px;"></i></button>
+                <button class="action-btn" onclick="event.stopPropagation();confirmDelete(this)"><i data-lucide="trash-2" style="width:14px; height:14px;"></i></button>
+              </div></td>
+            </tr>
+            <tr onclick="openDetail(3)">
+              <td>
+                <div class="file-cell">
+                  <div class="file-icon csv"><i data-lucide="file-text" style="width:14px; height:14px;"></i></div>
+                  <div>
+                    <div class="file-name">contatos_instagram.csv</div>
+                    <div class="file-date">02/05/2026 11:20</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="status-badge completed"><i data-lucide="check-circle" style="width:10px; height:10px;"></i> Completa</span></td>
+              <td class="count-cell" style="color:var(--green);">342</td>
+              <td class="count-cell" style="color:var(--yellow);">12</td>
+              <td><a href="#" class="error-link" onclick="event.stopPropagation();openDetail(3)">3</a></td>
+              <td><div class="user-cell"><div class="user-avatar" style="background:oklch(0.5 0.2 350);">JS</div>João</div></td>
+              <td><div class="actions-cell">
+                <button class="action-btn" onclick="event.stopPropagation();openDetail(3)"><i data-lucide="eye" style="width:14px; height:14px;"></i></button>
+                <button class="action-btn" onclick="event.stopPropagation();alert('Reimportar')"><i data-lucide="refresh-cw" style="width:14px; height:14px;"></i></button>
+                <button class="action-btn" onclick="event.stopPropagation();confirmDelete(this)"><i data-lucide="trash-2" style="width:14px; height:14px;"></i></button>
+              </div></td>
+            </tr>
+            <tr onclick="openDetail(4)">
+              <td>
+                <div class="file-cell">
+                  <div class="file-icon csv"><i data-lucide="file-text" style="width:14px; height:14px;"></i></div>
+                  <div>
+                    <div class="file-name">leads_webinar_abril.csv</div>
+                    <div class="file-date">28/04/2026 09:00</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="status-badge failed"><i data-lucide="x-circle" style="width:10px; height:10px;"></i> Falha</span></td>
+              <td class="count-cell" style="color:var(--green);">0</td>
+              <td class="count-cell">0</td>
+              <td><a href="#" class="error-link" onclick="event.stopPropagation();openDetail(4)">-</a></td>
+              <td><div class="user-cell"><div class="user-avatar">MS</div>Marina</div></td>
+              <td><div class="actions-cell">
+                <button class="action-btn" onclick="event.stopPropagation();openDetail(4)"><i data-lucide="eye" style="width:14px; height:14px;"></i></button>
+                <button class="action-btn" onclick="event.stopPropagation();startNewImport()"><i data-lucide="refresh-cw" style="width:14px; height:14px;"></i></button>
+                <button class="action-btn" onclick="event.stopPropagation();confirmDelete(this)"><i data-lucide="trash-2" style="width:14px; height:14px;"></i></button>
+              </div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== WIZARD VIEW ===== -->
+    <div class="content wizard-view" id="wizardView">
+      <div class="wizard-card">
+        <div class="step-indicator" id="stepDots">
+          <div class="step-dot active"></div>
+          <div class="step-dot"></div>
+          <div class="step-dot"></div>
+          <div class="step-dot"></div>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="step-content active" id="step1">
+          <div class="step-title">📥 Importar contatos</div>
+          <div class="step-desc">Faça upload de uma planilha com seus contatos para importar</div>
+          <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon"><i data-lucide="cloud-upload" style="width:48px; height:48px;"></i></div>
+            <div class="upload-text">Arraste seu arquivo aqui ou clique para selecionar</div>
+            <div class="upload-formats">📄 XLSX, XLS, CSV (max. 10MB)</div>
+          </div>
+          <input type="file" id="fileInput" style="display:none" accept=".xlsx,.xls,.csv">
+          <div class="form-group">
+            <label class="form-label">Default settings (optional)</label>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+              <div>
+                <label class="form-label">Lifecycle stage</label>
+                <select class="form-select">
+                  <option>Ex-client</option>
+                  <option>Lead</option>
+                  <option>Qualificado</option>
+                  <option>Cliente</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Tags</label>
+                <div style="display:flex; flex-wrap:wrap; gap:0.375rem; align-items:center;">
+                  <span class="tag-chip">reactivation-2024<button class="remove"><i data-lucide="x" style="width:10px; height:10px;"></i></button></span>
+                  <button class="add-tag-btn">+ add</button>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:0.75rem;">
+              <label class="form-label">Segment</label>
+              <input type="text" class="form-input" value="Black Friday 2023" style="max-width:300px;">
+            </div>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" checked>
+            <span>Enrich with AI <span style="color:var(--muted-text); font-size:0.75rem;">(reactivation_score)</span></span>
+          </div>
+          <div class="button-row">
+            <button class="btn btn-ghost" onclick="cancelImport()">Cancel</button>
+            <button class="btn btn-primary" onclick="goToStep(2)">Continue →</button>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-content" id="step2">
+          <div style="text-align:center; margin-bottom:1.5rem;">
+            <div class="progress-ring" id="progressRing">
+              <div class="progress-ring-inner" id="progressText">0%</div>
+            </div>
+            <div class="step-title" style="justify-content:center;">🔍 Analisando sua planilha...</div>
+          </div>
+          <div class="analysis-list" id="analysisList">
+            <div class="analysis-item done">
+              <div class="analysis-icon"><i data-lucide="check-circle" style="width:18px; height:18px;"></i></div>
+              File received (1,247 rows)
+            </div>
+            <div class="analysis-item done">
+              <div class="analysis-icon"><i data-lucide="check-circle" style="width:18px; height:18px;"></i></div>
+              Structure validated
+            </div>
+            <div class="analysis-item active" id="analysisStep3">
+              <div class="analysis-icon"><i data-lucide="loader" style="width:18px; height:18px; animation:spin 1s linear infinite;"></i></div>
+              AI analyzing columns...
+            </div>
+            <div class="analysis-item pending" id="analysisStep4">
+              <div class="analysis-icon"><i data-lucide="circle" style="width:18px; height:18px;"></i></div>
+              Detecting database type
+            </div>
+            <div class="analysis-item pending" id="analysisStep5">
+              <div class="analysis-icon"><i data-lucide="circle" style="width:18px; height:18px;"></i></div>
+              Generating mapping suggestion
+            </div>
+          </div>
+          <div style="text-align:center; font-size:0.75rem; color:var(--muted-text);">Estimated time: ~30s</div>
+          <div class="button-row" style="justify-content:center;">
+            <button class="btn btn-danger" onclick="goToStep(1)" style="background:var(--bg); color:var(--red); border:1px solid var(--red);">Cancel analysis</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-content" id="step3">
+          <div class="step-title">🗺️ Review column mapping</div>
+          <div class="step-desc">Confira como a IA mapeou as colunas da sua planilha</div>
+          <div class="ai-analysis-summary">
+            <div class="ai-analysis-item good"><i data-lucide="check-circle" style="width:14px; height:14px;"></i> Type detected: Former customers (92% confidence)</div>
+            <div class="ai-analysis-item good"><i data-lucide="check-circle" style="width:14px; height:14px;"></i> Database quality: 78/100 — Good</div>
+            <div class="ai-analysis-item warn"><i data-lucide="alert-triangle" style="width:14px; height:14px;"></i> Phones in 3 different formats (will be normalized)</div>
+          </div>
+          <div class="mapping-divider">
+            <span>Spreadsheet column</span>
+            <i data-lucide="arrow-right" style="width:14px; height:14px;"></i>
+            <span>Field in CRM</span>
+          </div>
+          <div id="mappingRows">
+            <div class="mapping-row">
+              <div class="mapping-col-source">
+                <div class="mapping-source-name">"Customer Name"</div>
+                <div class="mapping-source-sample">Sample: "João Silva", "Maria Santos"</div>
+              </div>
+              <div class="mapping-col-arrow"><i data-lucide="arrow-right" style="width:14px; height:14px;"></i></div>
+              <div class="mapping-col-target">
+                <select class="mapping-select"><option selected>Name</option><option>Company</option><option>Email</option><option>Phone</option><option>Segment</option><option>Notes</option><option>(ignore)</option></select>
+              </div>
+              <div class="mapping-confidence high">99% ✓</div>
+            </div>
+            <div class="mapping-row">
+              <div class="mapping-col-source">
+                <div class="mapping-source-name">"WhatsApp"</div>
+                <div class="mapping-source-sample">Sample: "11999998888", "(21) 98888-7777"</div>
+              </div>
+              <div class="mapping-col-arrow"><i data-lucide="arrow-right" style="width:14px; height:14px;"></i></div>
+              <div class="mapping-col-target">
+                <select class="mapping-select"><option>Name</option><option selected>Phone</option><option>Email</option><option>Company</option><option>Segment</option><option>Notes</option><option>(ignore)</option></select>
+              </div>
+              <div class="mapping-confidence high">97% ✓</div>
+            </div>
+            <div class="mapping-row">
+              <div class="mapping-col-source">
+                <div class="mapping-source-name">"Last Purchase"</div>
+                <div class="mapping-source-sample">Sample: "15/03/2024", "02/01/2024"</div>
+              </div>
+              <div class="mapping-col-arrow"><i data-lucide="arrow-right" style="width:14px; height:14px;"></i></div>
+              <div class="mapping-col-target">
+                <select class="mapping-select"><option>Name</option><option>Phone</option><option selected>Last purchase date</option><option>Total purchase value</option><option>Segment</option><option>Notes</option><option>(ignore)</option></select>
+              </div>
+              <div class="mapping-confidence high">94% ✓</div>
+            </div>
+            <div class="mapping-row ambiguous">
+              <div class="mapping-col-source">
+                <div class="mapping-source-name">"Value"</div>
+                <div class="mapping-source-sample">Sample: "R$ 1,250.00", "R$ 89.90"</div>
+                <div class="mapping-warning"><i data-lucide="alert-triangle" style="width:12px; height:12px;"></i> AI detected ambiguity: could be last or total</div>
+              </div>
+              <div class="mapping-col-arrow"><i data-lucide="arrow-right" style="width:14px; height:14px;"></i></div>
+              <div class="mapping-col-target">
+                <select class="mapping-select"><option>Name</option><option>Phone</option><option selected>Last purchase value</option><option>Total purchase value</option><option>Segment</option><option>Notes</option><option>(ignore)</option></select>
+              </div>
+              <div class="mapping-confidence medium">81% ⚠</div>
+            </div>
+            <div class="mapping-row">
+              <div class="mapping-col-source">
+                <div class="mapping-source-name">"NOTE"</div>
+                <div class="mapping-source-sample">Sample: "difficult customer", "vip", ""</div>
+              </div>
+              <div class="mapping-col-arrow"><i data-lucide="arrow-right" style="width:14px; height:14px;"></i></div>
+              <div class="mapping-col-target">
+                <select class="mapping-select"><option>Name</option><option>Phone</option><option>Last purchase value</option><option>Total purchase value</option><option>Segment</option><option selected>Notes</option><option>(ignore)</option></select>
+              </div>
+              <div class="mapping-confidence medium">75%</div>
+            </div>
+          </div>
+          <div class="button-row">
+            <button class="btn btn-outline" onclick="goToStep(2)">← Back</button>
+            <button class="btn btn-primary" onclick="goToStep(4)">Confirm and import →</button>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="step-content" id="step4">
+          <div style="text-align:center; margin-bottom:1.5rem;">
+            <div style="width:64px; height:64px; border-radius:50%; background:oklch(0.95 0.05 145); display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+              <i data-lucide="check-circle" style="width:32px; height:32px; color:var(--green);"></i>
+            </div>
+            <div class="step-title" style="justify-content:center;">✅ Import completed!</div>
+          </div>
+          <div class="result-grid">
+            <div class="result-stat">
+              <div class="result-stat-icon">✓</div>
+              <div class="result-stat-value" style="color:var(--green);">1,089</div>
+              <div class="result-stat-label">contacts created</div>
+            </div>
+            <div class="result-stat">
+              <div class="result-stat-icon">↺</div>
+              <div class="result-stat-value" style="color:var(--yellow);">98</div>
+              <div class="result-stat-label">duplicates (updated)</div>
+            </div>
+            <div class="result-stat">
+              <div class="result-stat-icon">✗</div>
+              <div class="result-stat-value" style="color:var(--red);">60</div>
+              <div class="result-stat-label">failures <a href="#" style="color:var(--accent); font-size:0.75rem; text-decoration:none;">(see details)</a></div>
+            </div>
+          </div>
+          <div style="margin-bottom:1.5rem;">
+            <div style="font-size:0.875rem; font-weight:500; margin-bottom:0.5rem;">📈 Distribution by category</div>
+            <div class="distribution-bar">
+              <div class="dist-segment hot" style="width:13%;">142</div>
+              <div class="dist-segment warm" style="width:36%;">387</div>
+              <div class="dist-segment cold" style="width:39%;">421</div>
+              <div class="dist-segment frozen" style="width:12%;">139</div>
+            </div>
+            <div class="dist-legend">
+              <div class="dist-legend-item"><div class="dist-legend-dot" style="background:var(--red);"></div> Hot: 142 (13%)</div>
+              <div class="dist-legend-item"><div class="dist-legend-dot" style="background:var(--orange);"></div> Warm: 387 (36%)</div>
+              <div class="dist-legend-item"><div class="dist-legend-dot" style="background:var(--accent);"></div> Cold: 421 (39%)</div>
+              <div class="dist-legend-item"><div class="dist-legend-dot" style="background:oklch(0.5 0.02 250);"></div> Frozen: 139 (12%)</div>
+            </div>
+          </div>
+          <div class="button-row" style="justify-content:flex-end;">
+            <button class="btn btn-outline"><i data-lucide="download" style="width:14px; height:14px;"></i> Download CSV of errors</button>
+            <button class="btn btn-primary" onclick="finishImport()">View contacts →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Drawer -->
+  <div class="detail-drawer" id="detailDrawer">
+    <div class="drawer-header">
+      <div class="drawer-title" id="drawerTitle">Detalhes da importação</div>
+      <button class="drawer-close" onclick="closeDrawer()"><i data-lucide="x" style="width:16px; height:16px;"></i></button>
+    </div>
+    <div class="drawer-content" id="drawerContent">
+      <div class="drawer-section">
+        <div class="drawer-section-title"><i data-lucide="file" style="width:12px; height:12px;"></i> Informações</div>
+        <div class="detail-row"><div class="detail-label">Arquivo</div><div class="detail-value" id="detFile">-</div></div>
+        <div class="detail-row"><div class="detail-label">Data</div><div class="detail-value" id="detDate">-</div></div>
+        <div class="detail-row"><div class="detail-label">Status</div><div class="detail-value" id="detStatus">-</div></div>
+        <div class="detail-row"><div class="detail-label">Usuário</div><div class="detail-value" id="detUser">-</div></div>
+        <div class="detail-row"><div class="detail-label">Lifecycle</div><div class="detail-value">Ex-client</div></div>
+        <div class="detail-row"><div class="detail-label">Tags</div><div class="detail-value">reactivation-2024</div></div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title"><i data-lucide="bar-chart-2" style="width:12px; height:12px;"></i> Resultados</div>
+        <div class="detail-row"><div class="detail-label">Criados</div><div class="detail-value" style="font-weight:600;color:var(--green);" id="detCreated">-</div></div>
+        <div class="detail-row"><div class="detail-label">Duplicados</div><div class="detail-value" style="color:var(--yellow);" id="detDups">-</div></div>
+        <div class="detail-row"><div class="detail-label">Erros</div><div class="detail-value" id="detErrors">-</div></div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title"><i data-lucide="file-text" style="width:12px; height:12px;"></i> Erros detalhados</div>
+        <div class="error-list" id="errorList">
+          <div class="error-item">
+            <div class="error-line"><span>Linha 12</span><span>Maria Souza</span></div>
+            <div class="error-line-reason">Email inválido: "maria@souza"</div>
+          </div>
+          <div class="error-item">
+            <div class="error-line"><span>Linha 45</span><span>Pedro Santos</span></div>
+            <div class="error-line-reason">Telefone em formato não reconhecido</div>
+          </div>
+          <div class="error-item">
+            <div class="error-line"><span>Linha 67</span><span>Ana Lima</span></div>
+            <div class="error-line-reason">Nome do contato vazio na planilha</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // === List View ===
+    const importData = [
+      { file: 'black_friday_react.csv', date: '12/05/2026 14:30', user: 'Marina', status: 'completed', created: 1089, dups: 98, errors: 60 },
+      { file: 'leads_q1_2026.xlsx', date: '10/05/2026 09:15', user: 'João', status: 'completed', created: 2430, dups: 215, errors: 12 },
+      { file: 'clientes_base_antiga.xls', date: '05/05/2026 16:45', user: 'Marina', status: 'partial', created: 856, dups: 45, errors: 134 },
+      { file: 'contatos_instagram.csv', date: '02/05/2026 11:20', user: 'João', status: 'completed', created: 342, dups: 12, errors: 3 },
+      { file: 'leads_webinar_abril.csv', date: '28/04/2026 09:00', user: 'Marina', status: 'failed', created: 0, dups: 0, errors: 0 }
+    ];
+
+    function setStatusFilter(el, filter) {
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      const rows = document.querySelectorAll('#tableBody tr');
+      rows.forEach(row => {
+        const badge = row.querySelector('.status-badge');
+        if (filter === 'all') { row.style.display = ''; return; }
+        const cls = badge.className;
+        if (cls.includes(filter)) row.style.display = '';
+        else row.style.display = 'none';
+      });
+    }
+
+    function filterTable(query) {
+      const q = query.toLowerCase();
+      document.querySelectorAll('#tableBody tr').forEach(row => {
+        const name = row.querySelector('.file-name').textContent.toLowerCase();
+        row.style.display = name.includes(q) ? '' : 'none';
+      });
+    }
+
+    // === Wizard ===
+    let currentStep = 1;
+
+    function startNewImport() {
+      document.getElementById('listView').classList.add('hidden');
+      document.getElementById('wizardView').classList.add('active');
+      document.getElementById('pageTitle').textContent = 'Nova importação';
+      document.getElementById('newImportBtn').style.display = 'none';
+      currentStep = 1;
+      showStep(1);
+    }
+
+    function cancelImport() {
+      showList();
+    }
+
+    function finishImport() {
+      showList();
+      alert('Importação concluída! Novos contatos adicionados.');
+    }
+
+    function showList() {
+      document.getElementById('listView').classList.remove('hidden');
+      document.getElementById('wizardView').classList.remove('active');
+      document.getElementById('pageTitle').textContent = 'Importações';
+      document.getElementById('newImportBtn').style.display = '';
+      if (analysisTimer) { clearTimeout(analysisTimer); analysisTimer = null; }
+    }
+
+    function updateDots() {
+      document.querySelectorAll('.step-dot').forEach((dot, i) => {
+        dot.classList.remove('active', 'completed');
+        if (i + 1 === currentStep) dot.classList.add('active');
+        else if (i + 1 < currentStep) dot.classList.add('completed');
+      });
+    }
+
+    function showStep(n) {
+      currentStep = n;
+      document.querySelectorAll('.step-content').forEach(s => s.classList.remove('active'));
+      document.getElementById('step' + n).classList.add('active');
+      updateDots();
+      if (n === 2) simulateAnalysis();
+      if (n === 4) lucide.createIcons();
+    }
+
+    function goToStep(n) {
+      if (n < 1 || n > 4) return;
+      if (n === 1 && analysisTimer) { clearTimeout(analysisTimer); analysisTimer = null; }
+      showStep(n);
+    }
+
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+    uploadZone.addEventListener('click', () => fileInput.click());
+    uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length > 0) handleFile(fileInput.files[0]);
+    });
+
+    function handleFile(file) {
+      if (file.size > 10 * 1024 * 1024) { alert('File exceeds 10MB limit'); return; }
+      const ext = file.name.split('.').pop().toLowerCase();
+      const zone = document.getElementById('uploadZone');
+      zone.querySelector('.upload-text').textContent = '✅ ' + file.name;
+      zone.style.borderColor = 'var(--green)';
+      zone.querySelector('.upload-icon').innerHTML = '<i data-lucide="check-circle" style="width:48px; height:48px; color:var(--green);"></i>';
+      lucide.createIcons();
+    }
+
+    let analysisTimer = null;
+    function simulateAnalysis() {
+      const progressRing = document.getElementById('progressRing');
+      const progressText = document.getElementById('progressText');
+      document.getElementById('analysisStep3').className = 'analysis-item active';
+      document.getElementById('analysisStep3').querySelector('.analysis-icon').innerHTML = '<i data-lucide="loader" style="width:18px; height:18px; animation:spin 1s linear infinite;"></i>';
+      document.getElementById('analysisStep4').className = 'analysis-item pending';
+      document.getElementById('analysisStep4').querySelector('.analysis-icon').innerHTML = '<i data-lucide="circle" style="width:18px; height:18px;"></i>';
+      document.getElementById('analysisStep5').className = 'analysis-item pending';
+      document.getElementById('analysisStep5').querySelector('.analysis-icon').innerHTML = '<i data-lucide="circle" style="width:18px; height:18px;"></i>';
+
+      const steps = [
+        { pct: 20, active: 3, pending: [4,5], label: 'AI analyzing columns...' },
+        { pct: 50, active: 3, pending: [4,5], label: 'AI analyzing columns...' },
+        { pct: 70, active: 4, pending: [5], label: 'Detecting database type' },
+        { pct: 88, active: 5, pending: [], label: 'Generating mapping suggestion' },
+        { pct: 100, active: -1, pending: [], label: 'Done!' }
+      ];
+
+      let i = 0;
+      function tick() {
+        if (i >= steps.length) { setTimeout(() => goToStep(3), 400); return; }
+        const s = steps[i];
+        const deg = (s.pct / 100) * 360;
+        progressRing.style.background = `conic-gradient(var(--accent) ${deg}deg, var(--surface) ${deg}deg)`;
+        progressText.textContent = s.pct + '%';
+        [3,4,5].forEach(n => {
+          const el = document.getElementById('analysisStep' + n);
+          if (s.active === n) {
+            el.className = 'analysis-item active';
+            el.querySelector('.analysis-icon').innerHTML = '<i data-lucide="loader" style="width:18px; height:18px; animation:spin 1s linear infinite;"></i>';
+          } else if (s.pending.includes(n)) {
+            el.className = 'analysis-item pending';
+            el.querySelector('.analysis-icon').innerHTML = '<i data-lucide="circle" style="width:18px; height:18px;"></i>';
+          } else {
+            el.className = 'analysis-item done';
+            el.querySelector('.analysis-icon').innerHTML = '<i data-lucide="check-circle" style="width:18px; height:18px;"></i>';
+          }
+        });
+        lucide.createIcons();
+        i++;
+        if (i < steps.length) analysisTimer = setTimeout(tick, 800);
+        else setTimeout(() => goToStep(3), 500);
+      }
+      tick();
+    }
+
+    // === Detail Drawer ===
+    function openDetail(idx) {
+      const d = importData[idx];
+      if (!d) return;
+      document.getElementById('drawerTitle').textContent = d.file;
+      document.getElementById('detFile').textContent = d.file;
+      document.getElementById('detDate').textContent = d.date;
+      document.getElementById('detUser').textContent = d.user;
+      document.getElementById('detCreated').textContent = d.created.toLocaleString('pt-BR');
+      document.getElementById('detDups').textContent = d.dups.toLocaleString('pt-BR');
+      document.getElementById('detErrors').textContent = d.errors.toLocaleString('pt-BR');
+
+      const statusMap = { completed: 'Completa', partial: 'Parcial', failed: 'Falha' };
+      document.getElementById('detStatus').innerHTML = `<span class="status-badge ${d.status}">${statusMap[d.status]}</span>`;
+
+      if (d.errors > 0) {
+        document.getElementById('errorList').style.display = '';
+      } else {
+        document.getElementById('errorList').style.display = 'none';
+      }
+
+      document.getElementById('detailDrawer').classList.add('open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('detailDrawer').classList.remove('open');
+    }
+
+    function confirmDelete(el) {
+      if (confirm('Tem certeza que deseja excluir esta importação?')) {
+        el.closest('tr').remove();
+      }
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeDrawer();
+    });
+  </script>
+</body>
+</html>
